@@ -57,6 +57,7 @@
     .side{position:static}
     .gallery{height:280px}
     .facts{grid-template-columns:repeat(2,1fr)}
+    .facts div:last-child:nth-child(odd){grid-column:1/-1}
   }
 @endsection
 
@@ -183,7 +184,7 @@
 
   const map = new maplibregl.Map({ container: 'pmap', style: mapStyle(), bounds: bounds(geometry), fitBoundsOptions: { padding: 60, maxZoom: 17 }, attributionControl: { compact: true }, cooperativeGestures: true });
   map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'bottom-right');
-  map.on('load', () => {
+  map.once('style.load', () => {
     map.addSource('p', { type: 'geojson', data: { type: 'Feature', geometry, properties: {} } });
     map.addLayer({ id: 'p-fill', type: 'fill', source: 'p', paint: { 'fill-color': color, 'fill-opacity': 0.22 } });
     map.addLayer({ id: 'p-line', type: 'line', source: 'p', paint: { 'line-color': color, 'line-width': 3 } });

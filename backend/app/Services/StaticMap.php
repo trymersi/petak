@@ -22,9 +22,11 @@ class StaticMap
      * @param  array  $multipolygon  koordinat GeoJSON MultiPolygon
      * @param  array{0:float,1:float}[]  $points  titik api [[lon, lat], ...]
      */
-    public function render(array $multipolygon, ?string $label, int $w, int $h, bool $withKawasan = false, array $points = []): GdImage
+    public function render(array $multipolygon, ?string $label, int $w, int $h, bool $withKawasan = false, array $points = [], int $bottomPad = 0): GdImage
     {
-        $bbox = $this->bbox($multipolygon, $w, $h);
+        // $bottomPad: piksel di bawah yang akan ditutup teks; petak dipaskan di area atasnya.
+        $bbox = $this->bbox($multipolygon, $w, $h - $bottomPad);
+        $bbox[1] -= ($bbox[3] - $bbox[1]) * $bottomPad / ($h - $bottomPad);
         $img = imagecreatetruecolor($w, $h);
         imagealphablending($img, true);
         imagefill($img, 0, 0, imagecolorallocate($img, 71, 102, 62));

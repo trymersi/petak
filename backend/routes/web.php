@@ -58,3 +58,18 @@ Route::view('/akun', 'akun');
 Route::get('/akun/iklan/baru', fn () => view('iklan-form', ['id' => null]));
 Route::get('/akun/iklan/{id}', fn (string $id) => view('iklan-form', ['id' => $id]))->where('id', '[0-9a-z]{26}');
 Route::view('/admin', 'admin');
+
+// Sitemap: halaman tetap + semua iklan tayang (cache 1 jam).
+Route::get('/sitemap.xml', function () {
+    $xml = Cache::remember('sitemap', 3600, function () {
+        $urls = collect(['/', '/cari', '/cek'])->map(fn ($p) => ['loc' => url($p), 'lastmod' => null]);
+        App\Models\Listing::where('status', 'live')->latest('updated_at')->limit(5000)->get(['slug', 'updated_at'])
+            ->each(fn ($l) => $urls->push(['loc' => url('/petak/'.$l->slug), 'lastmod' => $l->updated_at->toDateString()]));
+
+        return '<?xml version="1.0" encoding="UTF-8"?>'."\n".'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
+            .$urls->map(fn ($u) => '<url><loc>'.e($u['loc']).'</loc>'.($u['lastmod'] ? '<lastmod>'.$u['lastmod'].'</lastmod>' : '').'</url>')->implode('')
+            .'</urlset>';
+    });
+
+    return response($xml, 200, ['Content-Type' => 'application/xml']);
+});

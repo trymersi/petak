@@ -7,6 +7,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Cache;
 use Tests\TestCase;
 
 class CekKebunApiTest extends TestCase
@@ -58,6 +59,18 @@ class CekKebunApiTest extends TestCase
     private function createParcel(User $user, array $geometry = self::PARCEL)
     {
         return $this->actingAs($user)->postJson('/api/v1/parcels', ['source' => 'drawn', 'geometry' => $geometry]);
+    }
+
+    public function test_fonnte_driver_sends_whatsapp_and_cancels_code_on_failure(): void
+    {
+        config(['petak.otp.driver' => 'fonnte', 'petak.otp.fonnte_token' => 'tok']);
+        Http::fake(['api.fonnte.com/*' => Http::sequence()->push(['status' => true])->push(['status' => false, 'reason' => 'invalid'], 200)]);
+
+        $this->postJson('/api/v1/auth/otp', ['phone' => '081234500001'])->assertOk();
+        Http::assertSent(fn ($r) => $r->hasHeader('Authorization', 'tok') && $r['target'] === '6281234500001' && preg_match('/\*\d{6}\*/', $r['message']));
+
+        $this->postJson('/api/v1/auth/otp', ['phone' => '081234500002'])->assertStatus(503)->assertJsonPath('error.code', 'otp_send_failed');
+        $this->assertFalse(Cache::has('otp:+6281234500002'));
     }
 
     public function test_otp_request_stores_hashed_code_without_leaking_it(): void

@@ -9,6 +9,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Laravel\Sanctum\PersonalAccessToken;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\RateLimiter;
 
@@ -29,8 +30,7 @@ class AuthController extends Controller
         $code = str_pad((string) random_int(0, 999_999), 6, '0', STR_PAD_LEFT);
         Cache::put("otp:$phone", ['hash' => hash('sha256', $code), 'attempts' => 0], now()->addMinutes($cfg['ttl_minutes']));
 
-        // ponytail: hanya driver "log". Pasang penyedia OTP WhatsApp resmi (docs/04) sebelum rilis.
-        Log::info("OTP Petak untuk $phone: $code");
+        self::sendOtp($phone, $code, $cfg);
 
         return response()->json(['data' => array_filter([
             'phone' => $phone,
@@ -38,6 +38,27 @@ class AuthController extends Controller
             // Bantu pengembangan lokal saja; tidak pernah dikirim di produksi.
             'debug_code' => app()->isLocal() && $cfg['driver'] === 'log' ? $code : null,
         ])]);
+    }
+
+    /** driver "log" (pengembangan) atau "fonnte" (WhatsApp, https://fonnte.com). Gagal kirim → kode dibatalkan. */
+    private static function sendOtp(string $phone, string $code, array $cfg): void
+    {
+        if ($cfg['driver'] !== 'fonnte') {
+            Log::info("OTP Petak untuk $phone: $code");
+
+            return;
+        }
+        $res = Http::timeout(15)->asForm()->withHeaders(['Authorization' => $cfg['fonnte_token']])
+            ->post('https://api.fonnte.com/send', [
+                'target' => ltrim($phone, '+'),
+                'countryCode' => '0', // nomor sudah berawalan 62
+                'message' => "Kode masuk Petak: *$code*\nBerlaku {$cfg['ttl_minutes']} menit. Jangan berikan kode ini kepada siapa pun, termasuk yang mengaku dari Petak.",
+            ]);
+        if (! $res->successful() || $res->json('status') !== true) {
+            Cache::forget("otp:$phone");
+            Log::warning('Kirim OTP Fonnte gagal', ['status' => $res->status(), 'reason' => $res->json('reason')]);
+            throw new ApiException('otp_send_failed', 'Kode belum bisa dikirim ke WhatsApp. Pastikan nomor aktif di WhatsApp, lalu coba lagi.', 503);
+        }
     }
 
     public function verify(Request $request)

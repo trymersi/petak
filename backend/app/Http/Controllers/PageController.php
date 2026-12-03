@@ -45,12 +45,12 @@ class PageController extends Controller
         $listing = Listing::with('parcel')->where('share_code', $code)->firstOrFail();
         abort_unless($listing->isPublic(), 404);
         $check = $listing->latestCheck();
-        $path = "og/{$listing->id}-".$listing->updated_at->timestamp.'-'.($check?->id ?? 'none').'.jpg';
+        $path = "og/v2-{$listing->id}-".$listing->updated_at->timestamp.'-'.($check?->id ?? 'none').'.jpg';
         $disk = Storage::disk('public');
 
         if (! $disk->exists($path)) {
             $geom = json_decode(DB::scalar('SELECT ST_AsGeoJSON(geom, 6) FROM parcels WHERE id = ?', [$listing->parcel_id]), true);
-            $img = $map->render($geom['coordinates'], $check?->label, 1200, 630);
+            $img = $map->render($geom['coordinates'], $check?->label, 1200, 630, bottomPad: 150);
             $this->ogCaption($img, $listing, $check?->label);
             ob_start();
             imagejpeg($img, null, 84);

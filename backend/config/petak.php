@@ -19,7 +19,8 @@ return [
     ],
 
     'otp' => [
-        'driver' => env('OTP_DRIVER', 'log'),
+        'driver' => env('OTP_DRIVER', 'log'), // log | fonnte
+        'fonnte_token' => env('FONNTE_TOKEN'),
         'ttl_minutes' => 5,
         'max_attempts' => 5,
         'lock_minutes' => 30,

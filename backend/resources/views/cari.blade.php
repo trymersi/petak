@@ -25,6 +25,7 @@
     .search{grid-template-columns:1fr;grid-template-rows:auto 1fr;height:auto;min-height:calc(100% - 60px)}
     .mapwrap{height:55vh;order:-1}
     .panel{border-right:0}
+    .count{display:none!important}
   }
 @endsection
 
@@ -137,7 +138,8 @@
     document.querySelectorAll('#list .lcard').forEach((el) => el.classList.toggle('hl', el.dataset.id === id));
   }
 
-  map.on('load', () => {
+  // style.load: tidak menunggu tile citra selesai (penting di sinyal lemah)
+  map.once('style.load', () => {
     map.addSource('listings', { type: 'geojson', data, promoteId: 'id' });
     map.addLayer({ id: 'listings-fill', type: 'fill', source: 'listings', paint: { 'fill-color': labelColorExpr, 'fill-opacity': 0.25 } });
     map.addLayer({ id: 'listings-line', type: 'line', source: 'listings', paint: { 'line-color': labelColorExpr, 'line-width': 2 } });
@@ -154,9 +156,9 @@
       map.on('mouseenter', layer, (e) => ((map.getCanvas().style.cursor = 'pointer'), highlight(e.features[0].properties.id)));
       map.on('mouseleave', layer, () => ((map.getCanvas().style.cursor = ''), highlight(null)));
     }
-    map.on('moveend', load);
-    load();
   });
+  map.on('moveend', load);
+  load();
 
   form.addEventListener('change', load);
   form.addEventListener('reset', () => setTimeout(load));

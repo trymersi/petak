@@ -35,6 +35,8 @@
   .top nav a.on,.top nav a:hover{color:var(--text)}
   .top nav a.on{font-weight:600}
   .spacer{flex:1}
+  .show-sm{display:none}
+  @media (max-width:760px){.hide-sm{display:none}.show-sm{display:inline}}
   .who{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--muted)}
 
   .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:var(--r);font-weight:600;border:1px solid transparent;text-decoration:none;font-size:15px;white-space:nowrap}
@@ -83,7 +85,12 @@
   .lmeta{font-size:13.5px;color:var(--muted)}
   .ltags{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 
-  @media (max-width:760px){ .top nav{display:none} .top{gap:12px;padding:0 16px} }
+  @media (max-width:760px){
+    .top{gap:14px;padding:0 12px}
+    .brand .bt{display:none}
+    .top nav{gap:14px;font-size:14px}
+    .who>span{display:none}
+  }
   @yield('style')
 </style>
 </head>
@@ -91,12 +98,12 @@
 <header class="top">
   <a class="brand" href="/" aria-label="Petak, beranda">
     <svg width="26" height="26" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="7" fill="#1F6B4A"/><path d="M7.5 9.5 18 6.8l3 9.6-9.8 4.8z" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg>
-    Petak
+    <span class="bt">Petak</span>
   </a>
   <nav aria-label="Navigasi utama">
-    <a href="/cari" @class(['on' => request()->is('cari', 'petak/*')])>Cari lahan</a>
+    <a href="/cari" @class(['on' => request()->is('cari', 'petak/*')])>Cari<span class="hide-sm"> lahan</span></a>
     <a href="/cek" @class(['on' => request()->is('cek')])>Cek Kebun</a>
-    <a href="/akun" @class(['on' => request()->is('akun*')])>Petak saya</a>
+    <a href="/akun" @class(['on' => request()->is('akun*')])><span class="hide-sm">Petak saya</span><span class="show-sm">Akun</span></a>
   </nav>
   <span class="spacer"></span>
   <span class="who" id="who"></span>

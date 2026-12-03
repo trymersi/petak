@@ -285,7 +285,7 @@ docker compose run --rm app php artisan migrate
 docker compose run --rm app php artisan storage:link     # foto iklan & gambar pratinjau
 docker compose run --rm app php artisan firms:import     # titik api 5 tahun terakhir (±1 menit)
 docker compose run --rm app php artisan petak:role 0812xxxx admin   # beri akses /admin
-docker compose run --rm app php artisan test             # 38 tes, memakai database petak_test
+docker compose run --rm app php artisan test             # 40 tes, memakai database petak_test
 ```
 
 Web berjalan di `http://localhost:8210`: keterangan `/`, Cek Kebun `/cek`, cari lahan `/cari`, iklan `/petak/{slug}` (link pendek `/p/{kode}`), petak & iklan saya `/akun`, moderasi `/admin`. API di `http://localhost:8210/api/v1`.
@@ -319,7 +319,9 @@ curl -s -H "$H" -H "Authorization: Bearer $TOKEN" $A/checks/$CHECK_ID           
 
 Aturan iklan: gratis maks 3 aktif per penjual (agen tidak dibatasi), satu iklan aktif per petak, tayang 90 hari lalu kedaluwarsa (bisa ditayangkan ulang).
 
-**Belum dikerjakan:** pengirim OTP WhatsApp sungguhan (sekarang hanya ke log), pembayaran (laporan berbayar, iklan unggulan), verifikasi KTP, dan app Flutter.
+OTP lewat WhatsApp: isi `OTP_DRIVER=fonnte` dan `FONNTE_TOKEN` di `backend/.env` (tanpa itu kode hanya ditulis ke log).
+
+**Belum dikerjakan:** pembayaran (laporan berbayar, iklan unggulan), verifikasi KTP, dan app Flutter.
 
 ---
 

@@ -90,6 +90,7 @@
   .sw{width:14px;height:10px;border-radius:2px;display:inline-block}
   .edge-label{color:#fff;font-weight:600;font-size:12.5px;text-shadow:0 1px 3px rgba(0,0,0,.8);pointer-events:none}
   .search{position:absolute;top:16px;left:16px;z-index:2;display:flex;gap:6px}
+  .search button{white-space:nowrap}
   .search input{width:240px;height:40px;box-shadow:0 2px 8px rgba(0,0,0,.18);border:0}
 
   /* Hasil */
@@ -142,7 +143,10 @@
     .stepper,.top h1{display:none}
     .two{grid-template-columns:1fr}
     .rmap{height:320px}
-    .search input{width:170px}
+    .search{right:16px}
+    .search input{width:100%}
+    .layers{top:66px;min-width:0;padding:8px 10px;font-size:13px;gap:5px}
+    .hint{top:auto;bottom:56px;white-space:normal;text-align:center;width:max-content;max-width:calc(100% - 32px)}
     th:nth-child(5),td:nth-child(5){display:none}
   }
 </style>

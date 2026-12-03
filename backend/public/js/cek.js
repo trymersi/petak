@@ -75,7 +75,7 @@
     map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'bottom-right');
     map.addControl(new maplibregl.GeolocateControl({ positionOptions: { enableHighAccuracy: true } }), 'bottom-right');
 
-    map.on('load', () => {
+    map.once('style.load', () => {
       const { TerraDraw, TerraDrawPolygonMode, TerraDrawSelectMode, ValidateNotSelfIntersecting } = terraDraw;
       draw = new TerraDraw({
         adapter: new terraDrawMaplibreGlAdapter.TerraDrawMapLibreGLAdapter({ map }),
@@ -395,7 +395,7 @@
     style.layers.forEach((l) => l.layout && (l.layout.visibility = 'visible'));
     rmap = new maplibregl.Map({ container: 'rmap', style, bounds, fitBoundsOptions: { padding: 70, maxZoom: 16 }, attributionControl: { compact: true } });
     rmap.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'bottom-right');
-    rmap.on('load', () => {
+    rmap.once('style.load', () => {
       rmap.addSource('parcel', { type: 'geojson', data: { type: 'Feature', geometry: parcel.geometry, properties: {} } });
       rmap.addLayer({ id: 'parcel-fill', type: 'fill', source: 'parcel', paint: { 'fill-color': color, 'fill-opacity': 0.2 } });
       rmap.addLayer({ id: 'parcel-line', type: 'line', source: 'parcel', paint: { 'line-color': color, 'line-width': 3 } });

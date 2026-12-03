@@ -51,6 +51,12 @@ class PublicPagesTest extends TestCase
         $this->assertSame([1200, 630], array_slice(getimagesizefromstring($res->getContent()), 0, 2));
     }
 
+    public function test_sitemap_lists_live_listings_only(): void
+    {
+        $l = $this->liveListing();
+        $this->get('/sitemap.xml')->assertOk()->assertHeader('Content-Type', 'application/xml')->assertSee('/petak/'.$l->slug, false);
+    }
+
     public function test_pages_render(): void
     {
         $this->liveListing();

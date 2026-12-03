@@ -1,2 +1,5 @@
 User-agent: *
-Disallow:
+Disallow: /akun
+Disallow: /admin
+Disallow: /api/
+Sitemap: https://trymersianto.id/sitemap.xml
