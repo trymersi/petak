@@ -125,12 +125,36 @@ class CekKebunApiTest extends TestCase
         $this->assertSame('MultiPolygon', $res->json('data.geometry.type'));
     }
 
+    public function test_housing_plot_is_accepted(): void
+    {
+        // kapling ±10 × 15 m di Panam, Pekanbaru
+        $kapling = ['type' => 'Polygon', 'coordinates' => [[[101.39400, 0.46400], [101.39409, 0.46400], [101.39409, 0.463865], [101.39400, 0.463865], [101.39400, 0.46400]]]];
+        $id = $this->createParcel(User::factory()->create(), $kapling)->assertCreated()->json('data.id');
+        $this->assertEqualsWithDelta(150, \App\Models\Parcel::find($id)->area_m2, 5);
+    }
+
+    public function test_place_search_is_limited_to_coverage_and_cached(): void
+    {
+        Http::fake(['photon.komoot.io/*' => Http::response(['features' => [
+            ['geometry' => ['coordinates' => [101.3995, 0.4802]], 'properties' => ['name' => 'Perumahan Villa Melati Permai', 'city' => 'Pekanbaru', 'state' => 'Riau', 'osm_value' => 'residential', 'extent' => [101.398, 0.481, 101.401, 0.479]]],
+        ]])]);
+
+        $this->getJson('/api/v1/geocode?q=villa melati')->assertOk()
+            ->assertJsonPath('data.0.name', 'Perumahan Villa Melati Permai')
+            ->assertJsonPath('data.0.area', 'Pekanbaru, Riau')
+            ->assertJsonPath('data.0.lat', 0.4802);
+        $this->getJson('/api/v1/geocode?q=Villa Melati'); // sama, beda huruf besar → dari cache
+        Http::assertSentCount(1);
+        Http::assertSent(fn ($r) => str_contains($r->url(), 'bbox=100'));
+        $this->getJson('/api/v1/geocode?q=ab')->assertStatus(422);
+    }
+
     public function test_parcel_validation_errors(): void
     {
         $u = User::factory()->create();
         $bowtie = ['type' => 'Polygon', 'coordinates' => [[[101.440, 0.480], [101.448, 0.474], [101.448, 0.480], [101.440, 0.474], [101.440, 0.480]]]];
         $jakarta = ['type' => 'Polygon', 'coordinates' => [[[106.80, -6.20], [106.81, -6.20], [106.81, -6.21], [106.80, -6.21], [106.80, -6.20]]]];
-        $tiny = ['type' => 'Polygon', 'coordinates' => [[[101.440, 0.480], [101.4401, 0.480], [101.4401, 0.4799], [101.440, 0.4799], [101.440, 0.480]]]];
+        $tiny = ['type' => 'Polygon', 'coordinates' => [[[101.440, 0.480], [101.44005, 0.480], [101.44005, 0.47995], [101.440, 0.47995], [101.440, 0.480]]]]; // ±30 m²
 
         $this->createParcel($u, $bowtie)->assertStatus(422)->assertJsonPath('error.code', 'parcel_self_intersection');
         $this->createParcel($u, $jakarta)->assertStatus(422)->assertJsonPath('error.code', 'parcel_outside_coverage');

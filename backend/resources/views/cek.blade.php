@@ -81,7 +81,7 @@
 
   .mapbox{position:relative}
   #map{position:absolute;inset:0}
-  .hint{position:absolute;top:16px;left:50%;transform:translateX(-50%);background:#111827;color:#fff;border-radius:999px;padding:8px 18px;font-size:14px;font-weight:500;white-space:nowrap;z-index:2;pointer-events:none}
+  .hint{position:absolute;bottom:24px;left:50%;transform:translateX(-50%);background:#111827;color:#fff;border-radius:999px;padding:8px 18px;font-size:14px;font-weight:500;white-space:nowrap;z-index:2;pointer-events:none}
   .map-actions{position:absolute;left:16px;bottom:24px;display:flex;gap:10px;z-index:2}
   .map-actions .btn{box-shadow:0 2px 8px rgba(0,0,0,.18)}
   .layers{position:absolute;top:16px;right:16px;background:#fff;border-radius:var(--r);padding:12px 14px;box-shadow:0 2px 10px rgba(0,0,0,.18);z-index:2;font-size:14px;display:grid;gap:8px;min-width:190px}
@@ -89,9 +89,14 @@
   .layers label{display:flex;align-items:center;gap:8px;cursor:pointer}
   .sw{width:14px;height:10px;border-radius:2px;display:inline-block}
   .edge-label{color:#fff;font-weight:600;font-size:12.5px;text-shadow:0 1px 3px rgba(0,0,0,.8);pointer-events:none}
-  .search{position:absolute;top:16px;left:16px;z-index:2;display:flex;gap:6px}
+  .search{position:absolute;top:16px;left:16px;z-index:4;display:flex;gap:6px}
   .search button{white-space:nowrap}
-  .search input{width:240px;height:40px;box-shadow:0 2px 8px rgba(0,0,0,.18);border:0}
+  .place-results{position:absolute;top:46px;left:0;right:0;background:#fff;border-radius:var(--r);box-shadow:0 6px 20px rgba(0,0,0,.22);list-style:none;margin:0;padding:4px 0;max-height:280px;overflow:auto;z-index:5}
+  .place-results li{padding:9px 12px;cursor:pointer;font-size:14px;display:grid}
+  .place-results li span{color:var(--muted);font-size:12.5px}
+  .place-results li:hover,.place-results li:focus{background:var(--primary-soft,#E7F1EC);outline:none}
+  .place-results li.muted{cursor:default;color:var(--muted)}
+  .search input{width:300px;height:40px;box-shadow:0 2px 8px rgba(0,0,0,.18);border:0}
 
   /* Hasil */
   .result{background:#F9FAFB;min-height:calc(100% - 60px);padding:32px 24px 64px}
@@ -171,7 +176,7 @@
     <div class="methods">
       <button class="method active" type="button" id="m-tap">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1F6B4A" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M5 7 16 4l4 10-9 6-6-5z"/><circle cx="5" cy="7" r="1.6" fill="#fff"/><circle cx="16" cy="4" r="1.6" fill="#fff"/><circle cx="20" cy="14" r="1.6" fill="#fff"/></svg>
-        <div><b>Ketuk titik sudut di peta</b><span>Klik setiap sudut kebun, klik titik pertama untuk menutup. Geser titik untuk merapikan.</span></div>
+        <div><b>Ketuk titik sudut di peta</b><span>Klik setiap sudut kebun atau kapling, klik titik pertama untuk menutup. Geser titik untuk merapikan.</span></div>
       </button>
       <button class="method" type="button" id="m-file">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 16V4m0 0-5 5m5-5 5 5M4 20h16"/></svg>
@@ -194,7 +199,7 @@
       <ul class="checks" id="checks">
         <li data-k="closed"><i></i>Poligon tertutup</li>
         <li data-k="simple"><i></i>Garis tidak saling memotong</li>
-        <li data-k="size"><i></i>Luas dalam batas 0,1–1.000 ha</li>
+        <li data-k="size"><i></i>Luas dalam batas 60 m² – 1.000 ha</li>
         <li data-k="riau"><i></i>Berada di Provinsi Riau</li>
       </ul>
     </div>
@@ -215,14 +220,15 @@
   <div class="mapbox">
     <div id="map" role="application" aria-label="Peta satelit untuk menggambar batas petak"></div>
     <form class="search" id="search" role="search">
-      <input type="text" id="q" placeholder="Koordinat, mis. 0.4812, 101.4471" aria-label="Lompat ke koordinat">
+      <input type="text" id="q" placeholder="Nama perumahan, desa, atau koordinat" aria-label="Cari nama tempat atau koordinat">
       <button class="btn btn-secondary btn-sm" style="height:40px;border:0;box-shadow:0 2px 8px rgba(0,0,0,.18)">Ke sana</button>
     </form>
-    <div class="hint" id="hint">Klik sudut-sudut kebun di peta</div>
+    <div class="hint" id="hint">Klik sudut-sudut kebun atau kapling di peta</div>
     <div class="layers" aria-label="Lapisan peta">
       <b>Lapisan peta</b>
       <label><input type="checkbox" data-layer="kawasan"> <span class="sw" style="background:#AD3FFF;opacity:.6"></span> Kawasan hutan</label>
       <label><input type="checkbox" data-layer="pippib"> <span class="sw" style="background:#FF7F7F"></span> PIPPIB</label>
+      <label title="Lebih tajam untuk perumahan/kota. Di area kebun bisa kosong saat zoom sangat dekat."><input type="checkbox" id="sharp"> Citra lebih tajam (kota)</label>
     </div>
     <div class="map-actions">
       <button class="btn btn-danger btn-sm" id="clear" type="button">Hapus semua</button>
@@ -321,6 +327,7 @@
 <script src="/vendor/maplibre-gl.js"></script>
 <script src="/vendor/terra-draw.umd.js"></script>
 <script src="/vendor/terra-draw-maplibre-gl-adapter.umd.js"></script>
+<script src="/js/place-search.js?v={{ filemtime(public_path('js/place-search.js')) }}"></script>
 <script src="/js/cek.js?v={{ filemtime(public_path('js/cek.js')) }}"></script>
 </body>
 </html>

@@ -45,7 +45,7 @@ class PageController extends Controller
         $listing = Listing::with('parcel')->where('share_code', $code)->firstOrFail();
         abort_unless($listing->isPublic(), 404);
         $check = $listing->latestCheck();
-        $path = "og/v2-{$listing->id}-".$listing->updated_at->timestamp.'-'.($check?->id ?? 'none').'.jpg';
+        $path = "og/v3-{$listing->id}-".$listing->updated_at->timestamp.'-'.($check?->id ?? 'none').'.jpg';
         $disk = Storage::disk('public');
 
         if (! $disk->exists($path)) {
@@ -80,9 +80,8 @@ class PageController extends Controller
         imagefilledrectangle($img, 0, $h - 150, $w, $h, imagecolorallocatealpha($img, 17, 24, 39, 25));
         $white = imagecolorallocate($img, 255, 255, 255);
         $grey = imagecolorallocate($img, 209, 213, 219);
-        $ha = $l->parcel->area_m2 / 10_000;
         imagettftext($img, 40, 0, 48, $h - 82, $white, $bold, self::rupiah($l->price_idr));
-        imagettftext($img, 22, 0, 48, $h - 40, $grey, $med, sprintf('%s/ha · %s ha · %s', self::rupiah($l->price_per_ha), number_format($ha, 2, ',', '.'), mb_strimwidth($l->location_text, 0, 40, '…')));
+        imagettftext($img, 22, 0, 48, $h - 40, $grey, $med, sprintf('%s · %s · %s', self::unitPrice($l), self::area($l->parcel->area_m2), mb_strimwidth($l->location_text, 0, 40, '…')));
 
         // Chip label di kanan bawah
         [$text, $bg, $fg] = match ($label) {
@@ -101,6 +100,20 @@ class PageController extends Controller
         imagettftext($img, 22, 0, $x + 22, $y + 36, imagecolorallocate($img, ...$fg), $bold, $text);
 
         imagettftext($img, 20, 0, $w - 140, 52, $white, $bold, 'Petak');
+    }
+
+    /** 450 m² untuk kapling, 1,25 ha untuk kebun. */
+    public static function area(float $m2): string
+    {
+        return $m2 < 10_000 ? number_format($m2, 0, ',', '.').' m²' : number_format($m2 / 10_000, 2, ',', '.').' ha';
+    }
+
+    /** Harga satuan: per m² untuk petak di bawah 1 ha (kapling), per ha untuk kebun. */
+    public static function unitPrice(Listing $l): string
+    {
+        $m2 = $l->parcel->area_m2;
+
+        return $m2 < 10_000 ? self::rupiah((int) round($l->price_idr / max(1, $m2))).'/m²' : self::rupiah($l->price_per_ha).'/ha';
     }
 
     public static function rupiah(int $n): string

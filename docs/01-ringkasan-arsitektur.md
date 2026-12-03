@@ -114,7 +114,7 @@ Setiap petak diperiksa terhadap empat lapisan data, lalu diberi satu label. Labe
 
 **Alur pemeriksaan (antrean Laravel, satu job per petak):**
 
-1. Validasi poligon: harus tertutup, tidak memotong dirinya sendiri, luas 0,1–1.000 ha, berada di Riau (MVP).
+1. Validasi poligon: harus tertutup, tidak memotong dirinya sendiri, luas 60 m²–1.000 ha, berada di Riau (MVP).
 2. Buat buffer 500 m di sekitar petak untuk mendeteksi kedekatan dengan batas.
 3. Query kawasan hutan dan PIPPIB dengan bounding box buffer. Simpan hasil ke `layers_cache` selama 30 hari.
 4. Hitung di PostGIS: luas irisan petak dengan tiap fungsi kawasan dan jarak terdekat ke batas.

@@ -285,7 +285,7 @@ docker compose run --rm app php artisan migrate
 docker compose run --rm app php artisan storage:link     # foto iklan & gambar pratinjau
 docker compose run --rm app php artisan firms:import     # titik api 5 tahun terakhir (±1 menit)
 docker compose run --rm app php artisan petak:role 0812xxxx admin   # beri akses /admin
-docker compose run --rm app php artisan test             # 40 tes, memakai database petak_test
+docker compose run --rm app php artisan test             # 42 tes, memakai database petak_test
 ```
 
 Web berjalan di `http://localhost:8210`: keterangan `/`, Cek Kebun `/cek`, cari lahan `/cari`, iklan `/petak/{slug}` (link pendek `/p/{kode}`), petak & iklan saya `/akun`, moderasi `/admin`. API di `http://localhost:8210/api/v1`.
@@ -309,6 +309,7 @@ curl -s -H "$H" -H "Authorization: Bearer $TOKEN" $A/checks/$CHECK_ID           
 | `POST /parcels/{id}/checks` | Antrekan Cek Kebun (worker `checks`) |
 | `GET /checks/{id}` | Status, label, kalimat utama, temuan per lapisan, versi data |
 | `GET /checks/{id}/pdf` | PDF laporan (peta satelit + kawasan hutan + titik api, tabel temuan, versi data) |
+| `GET /geocode?q=` | **Publik.** Cari perumahan, desa, jalan di wilayah cakupan (Photon/OpenStreetMap, cache 7 hari) |
 | `GET /map/listings?bbox=&zoom=&land_use=&label=&min_ha=&max_ha=&max_price_ha=&doc_type=` | **Publik.** GeoJSON iklan tayang, geometri disederhanakan per zoom |
 | `GET /listings/{slug}` | **Publik** untuk iklan tayang/terjual; draf hanya untuk pemilik |
 | `GET /me/listings`, `POST /listings`, `PATCH/DELETE /listings/{id}` | Iklan dari petak sendiri; harga/ha dihitung server |

@@ -78,7 +78,7 @@
   if (!Petak.me() && !(await login('Masuk untuk membuat iklan.'))) return (location.href = '/akun');
 
   const msg = (el, t) => { $('#err').hidden = $('#ok').hidden = true; if (t) { $(el).textContent = t; $(el).hidden = false; } };
-  const updPpha = () => ($('#ppha').textContent = areaHa && f.price_idr.value ? `≈ ${rupiah(f.price_idr.value / areaHa)}/ha untuk ${areaHa.toLocaleString('id-ID')} ha` : '');
+  const updPpha = () => ($('#ppha').textContent = areaHa && f.price_idr.value ? `≈ ${Petak.unitPrice(f.price_idr.value, areaHa * 10000)} untuk ${fmtArea(areaHa * 10000)}` : '');
   f.price_idr.addEventListener('input', updPpha);
 
   function fill(l) {
@@ -86,7 +86,7 @@
     areaHa = l.parcel.area_ha;
     for (const k of ['title', 'land_use', 'location_text', 'price_idr', 'doc_type', 'plant_year', 'trees_count', 'yield_kg_month', 'road_access', 'description']) f[k].value = l[k] ?? '';
     f.negotiable.checked = !!l.negotiable;
-    $('#sub').innerHTML = `Status: <b>${({ draft: 'Draf', in_review: 'Ditinjau moderator', live: 'Tayang', expired: 'Kedaluwarsa' })[l.status] || l.status}</b> · ${l.parcel.area_ha} ha`;
+    $('#sub').innerHTML = `Status: <b>${({ draft: 'Draf', in_review: 'Ditinjau moderator', live: 'Tayang', expired: 'Kedaluwarsa' })[l.status] || l.status}</b> · ${fmtArea(l.parcel.area_ha * 10000)}`;
     $('#publish').hidden = !['draft', 'expired'].includes(l.status);
     $('#remove').hidden = !['draft', 'in_review', 'live'].includes(l.status);
     $('#view').hidden = false;
@@ -164,8 +164,9 @@
     if (!p) return (location.href = '/akun');
     if (p.listing) return (location.href = `/akun/iklan/${p.listing.id}`);
     areaHa = p.area_ha;
-    f.title.value = `${p.name ? p.name + ', ' : ''}kebun ${p.area_ha.toLocaleString('id-ID')} ha`;
-    $('#sub').textContent = `Petak ${p.area_ha.toLocaleString('id-ID')} ha${p.latest_check ? ' · Cek Kebun: ' + ({ green: 'risiko rendah', yellow: 'perlu dicek', red: 'risiko tinggi' })[p.latest_check.label] : ' · belum dicek'}`;
+    f.title.value = `${p.name ? p.name + ', ' : ''}${p.area_ha < 1 ? 'tanah kapling' : 'kebun'} ${fmtArea(p.area_ha * 10000)}`;
+    if (p.area_ha < 1) f.land_use.value = 'kapling';
+    $('#sub').textContent = `Petak ${fmtArea(p.area_ha * 10000)}${p.latest_check ? ' · Cek Kebun: ' + ({ green: 'risiko rendah', yellow: 'perlu dicek', red: 'risiko tinggi' })[p.latest_check.label] : ' · belum dicek'}`;
   }
   f.hidden = false;
 })();

@@ -135,6 +135,7 @@
 @if (! empty($map))
 <script src="/vendor/maplibre-gl.js"></script>
 @endif
+<script src="/js/place-search.js?v={{ filemtime(public_path('js/place-search.js')) }}"></script>
 <script src="/js/petak.js?v={{ filemtime(public_path('js/petak.js')) }}"></script>
 @stack('scripts')
 </body>

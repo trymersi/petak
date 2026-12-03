@@ -42,7 +42,7 @@
     $('#stats').innerHTML = `<div><b>${q.counts.live}</b>iklan tayang</div><div><b>${q.counts.users}</b>pengguna</div><div><b>${q.counts.checks_today}</b>Cek Kebun hari ini</div><div><b>${q.in_review.length + q.reports.length + q.overlaps.length}</b>antrean</div>`;
     $('#review').innerHTML = q.in_review.map((l) => `<div class="item"><div class="grow">
         <a href="${esc(l.url)}" target="_blank"><b>${esc(l.title)}</b></a> ${chip(l.check?.label ?? null)}
-        <div class="muted" style="font-size:13.5px">${rupiah(l.price_idr)} · ${fmt(l.parcel.area_ha, 2)} ha · ${esc(l.location_text)}</div>
+        <div class="muted" style="font-size:13.5px">${rupiah(l.price_idr)} · ${fmtArea(l.parcel.area_ha * 10000)} · ${esc(l.location_text)}</div>
         <div style="font-size:13.5px">Penjual: ${esc(l.seller.name || '—')} · ${esc(l.seller.phone)} · sejak ${esc(l.seller.since)}</div></div>
         <div class="btns"><button class="btn btn-primary btn-sm" data-act="approve" data-id="${l.id}">Setujui</button><button class="btn btn-danger btn-sm" data-act="remove" data-id="${l.id}">Tolak</button><button class="btn btn-ghost btn-sm" data-act="ban" data-id="${l.seller.id}" style="color:var(--red-tx)">Blokir penjual</button></div></div>`).join('') || '<div class="empty">Tidak ada antrean.</div>';
     $('#reports').innerHTML = q.reports.map((r) => `<div class="item"><div class="grow">

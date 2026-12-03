@@ -112,7 +112,7 @@ Tabel/kartu semua petak milik pengguna: gambar mini, luas, label terakhir, tingk
 ### W9. Gambar petak `/akun/petak/baru` (wizard 3 langkah)
 
 1. **Cari lokasi:** kolom cari desa/kecamatan atau tempel koordinat; peta satelit zoom ke lokasi.
-2. **Gambar batas:** pilih cara: ketuk titik sudut (Terra Draw, bisa geser dan hapus titik), unggah KML/GeoJSON/GPX, atau "rekam di lapangan pakai app" (QR untuk unduh app). Panel samping menampilkan luas (ha) dan keliling (m) secara langsung. Validasi: poligon tertutup, tidak memotong diri sendiri, 0,1–1.000 ha, di Riau (MVP).
+2. **Gambar batas:** pilih cara: ketuk titik sudut (Terra Draw, bisa geser dan hapus titik), unggah KML/GeoJSON/GPX, atau "rekam di lapangan pakai app" (QR untuk unduh app). Panel samping menampilkan luas (ha) dan keliling (m) secara langsung. Validasi: poligon tertutup, tidak memotong diri sendiri, 60 m²–1.000 ha (kapling perumahan sampai kebun), di Riau (MVP).
 3. **Konfirmasi:** beri nama petak, lihat ringkasan, tombol "Simpan dan cek risiko".
 
 Setelah simpan, sistem langsung menjalankan pengecekan tumpang tindih (gratis) dan menawarkan Cek Kebun lengkap.

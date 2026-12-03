@@ -50,7 +50,7 @@ class ParcelGeometry
             throw self::fail('parcel_too_many_points', "Petak punya {$r->points} titik, maksimal {$rules['max_points']}.");
         }
         if ($r->area_m2 < $rules['min_m2']) {
-            throw self::fail('parcel_too_small', 'Luas petak minimal 0,1 ha.');
+            throw self::fail('parcel_too_small', 'Luas petak minimal '.config('petak.parcel.min_m2').' m².');
         }
         if ($r->area_m2 > $rules['max_m2']) {
             throw self::fail('parcel_too_large', 'Luas petak maksimal 1.000 ha.');

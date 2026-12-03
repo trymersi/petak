@@ -16,8 +16,16 @@
   .mapwrap{position:relative}
   #map{position:absolute;inset:0}
   .maptools{position:absolute;top:14px;right:14px;z-index:2;background:#fff;border-radius:var(--r);padding:10px 12px;box-shadow:0 2px 10px rgba(0,0,0,.18);font-size:14px}
+  .msearch{position:absolute;top:14px;left:14px;z-index:4;display:flex;gap:6px;width:min(380px,calc(100% - 260px))}
+  .msearch input{min-height:40px;border:0;box-shadow:0 2px 10px rgba(0,0,0,.18)}
+  .msearch .btn{min-height:40px;box-shadow:0 2px 10px rgba(0,0,0,.18)}
+  .place-results{position:absolute;top:46px;left:0;right:0;background:#fff;border-radius:var(--r);box-shadow:0 6px 20px rgba(0,0,0,.22);list-style:none;padding:4px 0;max-height:300px;overflow:auto}
+  .place-results li{padding:9px 12px;cursor:pointer;font-size:14px;display:grid}
+  .place-results li span{color:var(--muted);font-size:12.5px}
+  .place-results li:hover,.place-results li:focus{background:var(--primary-soft);outline:none}
+  .place-results li.muted{cursor:default;color:var(--muted)}
   .maptools label{display:flex;gap:8px;align-items:center;cursor:pointer}
-  .count{position:absolute;top:14px;left:50%;transform:translateX(-50%);background:#111827;color:#fff;border-radius:999px;padding:7px 16px;font-size:13.5px;font-weight:500;z-index:2;white-space:nowrap}
+  .count{position:absolute;bottom:28px;left:50%;transform:translateX(-50%);background:#111827;color:#fff;border-radius:999px;padding:7px 16px;font-size:13.5px;font-weight:500;z-index:2;white-space:nowrap}
   .maplibregl-popup-content{padding:0;border-radius:12px;overflow:hidden;width:260px}
   .maplibregl-popup-content .lcard{border:0;border-radius:0}
   .toggle-view{display:none}
@@ -26,6 +34,7 @@
     .mapwrap{height:55vh;order:-1}
     .panel{border-right:0}
     .count{display:none!important}
+    .msearch{width:auto;right:14px;top:62px}
   }
 @endsection
 
@@ -64,7 +73,8 @@
   <div class="mapwrap">
     <div id="map" role="application" aria-label="Peta iklan petak. Daftar iklan yang sama ada di panel kiri."></div>
     <div class="count" id="count" hidden></div>
-    <div class="maptools"><label><input type="checkbox" id="kawasan"> Tampilkan kawasan hutan</label></div>
+    <form class="msearch" id="msearch" role="search"><input type="text" id="mq" placeholder="Cari perumahan, desa, atau koordinat" aria-label="Cari nama tempat atau koordinat"><button class="btn btn-primary btn-sm">Cari</button></form>
+    <div class="maptools"><label><input type="checkbox" id="kawasan"> Tampilkan kawasan hutan</label><label style="margin-top:6px"><input type="checkbox" id="sharp"> Citra lebih tajam (kota)</label></div>
   </div>
 </main>
 @endsection
@@ -79,7 +89,7 @@
 
   const start = params.get('at')?.split(',').map(Number);
   const map = new maplibregl.Map({
-    container: 'map', style: mapStyle(), maxZoom: 18, attributionControl: { compact: true },
+    container: 'map', style: mapStyle(), maxZoom: 20, attributionControl: { compact: true },
     center: start?.length === 3 ? [start[1], start[0]] : [101.6, 0.6], zoom: start?.length === 3 ? start[2] : 7.4,
   });
   map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'bottom-right');
@@ -160,6 +170,8 @@
   map.on('moveend', load);
   load();
 
+  placeSearch({ form: $('#msearch'), input: $('#mq'), map });
+  bindSharpToggle($('#sharp'), map);
   form.addEventListener('change', load);
   form.addEventListener('reset', () => setTimeout(load));
 })();

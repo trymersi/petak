@@ -48,7 +48,7 @@
   async function load() {
     const [listings, parcels] = await Promise.all([api('GET', '/me/listings'), api('GET', '/parcels?limit=100')]);
     $('#listings').innerHTML = listings.length ? listings.map((l) => `<tr>
-        <td><a href="${esc(l.url)}"><b>${esc(l.title)}</b></a><div class="muted" style="font-size:13px">${esc(l.location_text)} · ${fmt(l.parcel.area_ha, 2)} ha</div>${l.removed_reason ? `<div style="font-size:13px;color:var(--red-tx)">${esc(l.removed_reason)}</div>` : ''}</td>
+        <td><a href="${esc(l.url)}"><b>${esc(l.title)}</b></a><div class="muted" style="font-size:13px">${esc(l.location_text)} · ${fmtArea(l.parcel.area_ha * 10000)}</div>${l.removed_reason ? `<div style="font-size:13px;color:var(--red-tx)">${esc(l.removed_reason)}</div>` : ''}</td>
         <td><span class="st st-${l.status}">${STATUS[l.status]}</span></td>
         <td class="num">${rupiah(l.price_idr)}</td>
         <td class="num">${l.stats.views} · ${l.stats.wa_clicks}</td>
@@ -61,7 +61,7 @@
     const rows = parcels.data ?? parcels;
     $('#parcels').innerHTML = rows.length ? rows.map((p) => `<tr>
         <td><b>${esc(p.name || 'Petak tanpa nama')}</b><div class="muted" style="font-size:13px">${new Date(p.created_at).toLocaleDateString('id-ID', { dateStyle: 'medium' })}</div></td>
-        <td class="num">${fmt(p.area_ha, 2)} ha</td>
+        <td class="num">${fmtArea(p.area_ha * 10000)}</td>
         <td>${p.latest_check ? `<a href="/cek#/hasil/${p.latest_check.id}" style="text-decoration:none">${chip(p.latest_check.label)}</a>` : chip(null)}</td>
         <td>${p.listing ? `<span class="st st-${p.listing.status}">${STATUS[p.listing.status]}</span>` : '<span class="muted">—</span>'}</td>
         <td style="white-space:nowrap">${p.listing ? `<a class="btn btn-secondary btn-sm" href="/akun/iklan/${p.listing.id}">Kelola iklan</a>` : `<a class="btn btn-primary btn-sm" href="/akun/iklan/baru?parcel=${p.id}">Buat iklan</a> <button class="btn btn-ghost btn-sm" data-act="del-parcel" data-id="${p.id}" style="color:var(--red-tx)">Hapus</button>`}</td>

@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\AdminController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CheckController;
+use App\Http\Controllers\Api\GeocodeController;
 use App\Http\Controllers\Api\ListingController;
 use App\Http\Controllers\Api\ParcelController;
 use App\Http\Middleware\RejectBanned;
@@ -16,6 +17,7 @@ Route::middleware('throttle:30,60')->post('/auth/verify', [AuthController::class
 // Publik (tamu boleh): peta pencarian dan detail iklan.
 Route::middleware('throttle:60,1')->group(function () {
     Route::get('/map/listings', [ListingController::class, 'map']);
+    Route::get('/geocode', GeocodeController::class)->middleware('throttle:30,1');
     Route::get('/listings/{slug}', [ListingController::class, 'show'])->where('slug', '[a-z0-9-]+');
 });
 

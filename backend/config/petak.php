@@ -6,7 +6,7 @@ return [
     'coverage_bbox' => [100.0, -1.2, 103.9, 2.95],
 
     'parcel' => [
-        'min_m2' => 1_000,          // 0,1 ha
+        'min_m2' => 60,             // kapling perumahan terkecil ±6×10 m
         'max_m2' => 10_000_000,     // 1.000 ha
         'max_points' => 5_000,
     ],

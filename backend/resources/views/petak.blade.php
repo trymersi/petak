@@ -2,10 +2,9 @@
 @php
   use App\Http\Controllers\PageController;
   use App\Models\Listing;
-  $ha = $l->parcel->area_m2 / 10000;
   $labelInfo = ['green' => ['chip-green', 'Risiko rendah'], 'yellow' => ['chip-yellow', 'Perlu dicek'], 'red' => ['chip-red', 'Risiko tinggi']][$check?->label] ?? ['chip-gray', 'Belum dicek'];
   $verif = ['Digambar penjual', 'Direkam GPS', 'Cocok dengan bidang BPN'][$l->parcel->verification_level] ?? 'Digambar penjual';
-  $desc = Listing::LAND_USES[$l->land_use].' '.number_format($ha, 2, ',', '.').' ha di '.$l->location_text.', '.PageController::rupiah($l->price_idr).' ('.PageController::rupiah($l->price_per_ha).'/ha). Label Cek Kebun: '.$labelInfo[1].'.';
+  $desc = Listing::LAND_USES[$l->land_use].' '.PageController::area($l->parcel->area_m2).' di '.$l->location_text.', '.PageController::rupiah($l->price_idr).' ('.PageController::unitPrice($l).'). Label Cek Kebun: '.$labelInfo[1].'.';
   $statusNote = ['sold' => 'Iklan ini sudah terjual.', 'draft' => 'Draf: belum terlihat publik.', 'in_review' => 'Sedang ditinjau moderator, belum terlihat publik.', 'expired' => 'Masa tayang habis. Tayangkan ulang dari Petak saya.', 'removed' => 'Iklan diturunkan'.($l->removed_reason ? ': '.$l->removed_reason : '.')][$l->status] ?? null;
 @endphp
 @section('title', $l->title)
@@ -70,7 +69,7 @@
     <div>
       <div class="gallery {{ $l->photos->isEmpty() ? 'one' : '' }}">
         <div id="pmap" role="img" aria-label="Peta batas petak di atas citra satelit">
-          <label class="layer-toggle"><input type="checkbox" id="kawasan"> Kawasan hutan</label>
+          <div class="layer-toggle"><label><input type="checkbox" id="kawasan"> Kawasan hutan</label><br><label><input type="checkbox" id="sharp"> Citra lebih tajam</label></div>
         </div>
         @foreach ($l->photos->take(2) as $p)
           <img src="{{ $p->url() }}" alt="Foto kebun {{ $loop->iteration }}" loading="lazy" data-full="{{ $p->url() }}">
@@ -88,8 +87,8 @@
       </div>
 
       <div class="facts">
-        <div><small>Luas</small><b class="num">{{ number_format($ha, 2, ',', '.') }} ha</b></div>
-        <div><small>Harga per ha</small><b class="num">{{ PageController::rupiah($l->price_per_ha) }}</b></div>
+        <div><small>Luas</small><b class="num">{{ PageController::area($l->parcel->area_m2) }}</b></div>
+        <div><small>Harga satuan</small><b class="num">{{ PageController::unitPrice($l) }}</b></div>
         <div><small>Jenis lahan</small><b>{{ Listing::LAND_USES[$l->land_use] }}</b></div>
         <div><small>Tahun tanam</small><b class="num">{{ $l->plant_year ? $l->plant_year.' ('.(now()->year - $l->plant_year).' th)' : '—' }}</b></div>
         <div><small>Jumlah pohon</small><b class="num">{{ $l->trees_count ? number_format($l->trees_count, 0, ',', '.') : '—' }}</b></div>
@@ -182,13 +181,14 @@
   const color = COLORS[@json($check?->label)] || COLORS.null;
   const id = @json($l->id);
 
-  const map = new maplibregl.Map({ container: 'pmap', style: mapStyle(), bounds: bounds(geometry), fitBoundsOptions: { padding: 60, maxZoom: 17 }, attributionControl: { compact: true }, cooperativeGestures: true });
+  const map = new maplibregl.Map({ container: 'pmap', style: mapStyle(), bounds: bounds(geometry), fitBoundsOptions: { padding: 60, maxZoom: 19 }, maxZoom: 20, attributionControl: { compact: true }, cooperativeGestures: true });
   map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'bottom-right');
   map.once('style.load', () => {
     map.addSource('p', { type: 'geojson', data: { type: 'Feature', geometry, properties: {} } });
     map.addLayer({ id: 'p-fill', type: 'fill', source: 'p', paint: { 'fill-color': color, 'fill-opacity': 0.22 } });
     map.addLayer({ id: 'p-line', type: 'line', source: 'p', paint: { 'line-color': color, 'line-width': 3 } });
   });
+  bindSharpToggle($('#sharp'), map);
   $('#kawasan').onchange = (e) => map.setLayoutProperty('kawasan', 'visibility', e.target.checked ? 'visible' : 'none');
 
   $('#wa')?.addEventListener('click', async () => {

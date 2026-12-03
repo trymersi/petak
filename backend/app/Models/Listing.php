@@ -11,7 +11,7 @@ class Listing extends Model
 
     public const ACTIVE = ['draft', 'in_review', 'live'];
 
-    public const LAND_USES = ['sawit' => 'Kebun sawit', 'karet' => 'Kebun karet', 'kosong' => 'Lahan kosong', 'campuran' => 'Kebun campuran', 'lain' => 'Lainnya'];
+    public const LAND_USES = ['sawit' => 'Kebun sawit', 'karet' => 'Kebun karet', 'kosong' => 'Lahan kosong', 'campuran' => 'Kebun campuran', 'kapling' => 'Tanah kapling / perumahan', 'lain' => 'Lainnya'];
 
     public const DOC_TYPES = ['SHM' => 'SHM', 'SKGR' => 'SKGR', 'SKT' => 'SKT', 'AJB' => 'AJB', 'lain' => 'Lainnya'];
 

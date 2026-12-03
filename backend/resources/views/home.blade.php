@@ -337,7 +337,7 @@
       <p class="section-lead">Semua dihitung otomatis dari data resmi. Kalau satu sumber gagal diperiksa, petak tidak pernah diberi label hijau.</p>
     </div>
     <div class="steps">
-      <div class="step"><h3>Gambar petak</h3><p style="color:var(--muted);font-size:15px;margin-top:6px">Poligon divalidasi di PostGIS: tidak boleh memotong diri sendiri, luas 0,1–1.000 ha, di wilayah Riau.</p></div>
+      <div class="step"><h3>Gambar petak</h3><p style="color:var(--muted);font-size:15px;margin-top:6px">Poligon divalidasi di PostGIS: tidak boleh memotong diri sendiri, luas 60 m²–1.000 ha (kapling perumahan sampai kebun), di wilayah Riau.</p></div>
       <div class="step"><h3>Ambil peta resmi</h3><p style="color:var(--muted);font-size:15px;margin-top:6px">Peta Kemenhut di sekitar petak (plus buffer 600 m) diunduh pada resolusi ±10 m per piksel.</p></div>
       <div class="step"><h3>Hitung irisan</h3><p style="color:var(--muted);font-size:15px;margin-top:6px">Persentase petak di tiap fungsi kawasan, jarak ke batas terdekat, dan titik api dalam radius 1 km.</p></div>
       <div class="step"><h3>Beri label</h3><p style="color:var(--muted);font-size:15px;margin-top:6px">Aturan transparan menghasilkan satu label dan kalimat penjelasan, plus versi data yang dipakai.</p></div>

@@ -42,7 +42,7 @@
     const h = Math.sin(dLat / 2) ** 2 + Math.cos(rad(a[1])) * Math.cos(rad(b[1])) * Math.sin(dLon / 2) ** 2;
     return 2 * R * Math.asin(Math.sqrt(h));
   }
-  const fmtDist = (m) => (m >= 1000 ? fmt(m / 1000, 1) + ' km' : fmt(m) + ' m');
+  const fmtDist = (m) => (m >= 1000 ? fmt(m / 1000, 1) + ' km' : m < 100 ? fmt(m, 1) + ' m' : fmt(m) + ' m');
 
   // ---------- Peta ----------
   const kemenhutTiles = (service, extra = '') =>
@@ -51,16 +51,12 @@
   const baseStyle = {
     version: 8,
     sources: {
-      sat: {
-        type: 'raster', tileSize: 256, maxzoom: 19,
-        tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],
-        attribution: 'Citra © Esri, Maxar, Earthstar Geographics',
-      },
+      sat: satSource(),
       kawasan: { type: 'raster', tileSize: 256, tiles: [kemenhutTiles('Peta_Interaktif_2026/KWSHUTAN_AR_250K', NO_APL)], attribution: 'Kawasan hutan & PIPPIB © Kemenhut' },
       pippib: { type: 'raster', tileSize: 256, tiles: [kemenhutTiles('Peta_Interaktif_2026/PIPPIB_AR_250K')] },
     },
     layers: [
-      { id: 'sat', type: 'raster', source: 'sat' },
+      { id: 'sat', type: 'raster', source: 'sat', paint: satPaint },
       { id: 'kawasan', type: 'raster', source: 'kawasan', paint: { 'raster-opacity': 0.5 }, layout: { visibility: 'none' } },
       { id: 'pippib', type: 'raster', source: 'pippib', paint: { 'raster-opacity': 0.55 }, layout: { visibility: 'none' } },
     ],
@@ -71,7 +67,7 @@
   let map, draw, geometry = null, fromFile = false, edgeMarkers = [];
 
   function initDraw() {
-    map = new maplibregl.Map({ container: 'map', style: baseStyle, center: riauCenter, zoom: 8, maxZoom: 19, attributionControl: { compact: true } });
+    map = new maplibregl.Map({ container: 'map', style: baseStyle, center: riauCenter, zoom: 8, maxZoom: 20, attributionControl: { compact: true } });
     map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'bottom-right');
     map.addControl(new maplibregl.GeolocateControl({ positionOptions: { enableHighAccuracy: true } }), 'bottom-right');
 
@@ -114,14 +110,8 @@
     $('#m-tap').onclick = () => setMethod('tap');
     $('#m-file').onclick = () => $('#file').click();
     $('#file').onchange = (e) => e.target.files[0] && loadFile(e.target.files[0]);
-    $('#search').onsubmit = (e) => {
-      e.preventDefault();
-      const m = $('#q').value.match(/(-?\d+(?:[.,]\d+)?)\s*[, ]\s*(-?\d+(?:[.,]\d+)?)/);
-      if (!m) return showDrawError('Tulis koordinat sebagai "lintang, bujur", misalnya 0.4812, 101.4471.');
-      let [a, b] = [parseFloat(m[1].replace(',', '.')), parseFloat(m[2].replace(',', '.'))];
-      if (Math.abs(a) > 90) [a, b] = [b, a]; // pengguna menulis bujur dulu
-      map.flyTo({ center: [b, a], zoom: 16 });
-    };
+    placeSearch({ form: $('#search'), input: $('#q'), map, onError: showDrawError });
+    bindSharpToggle($('#sharp'), map);
     $('#go').onclick = submit;
   }
 
@@ -145,14 +135,14 @@
     const inRiau = closed && ring.every(([x, y]) => x >= P.bbox[0] && x <= P.bbox[2] && y >= P.bbox[1] && y <= P.bbox[3]);
     const sizeOk = area >= P.minM2 && area <= P.maxM2;
 
-    $('#area').innerHTML = `${fmt(area / 10000, 2)}<em>ha</em>`;
+    $('#area').innerHTML = area < 10000 ? `${fmt(area)}<em>m²</em>` : `${fmt(area / 10000, 2)}<em>ha</em>`;
     $('#perim').innerHTML = `${fmt(perim)}<em>m</em>`;
     setCheck('closed', closed ? 'ok' : null);
     setCheck('simple', closed ? 'ok' : null); // digambar: validasi Terra Draw menolak garis memotong; file: diperiksa server
     setCheck('size', closed ? (sizeOk ? 'ok' : 'bad') : null);
     setCheck('riau', closed ? (inRiau ? 'ok' : 'bad') : null);
     $('#go').disabled = !(closed && sizeOk && inRiau);
-    $('#hint').textContent = closed ? 'Seret titik putih untuk merapikan batas' : 'Klik sudut-sudut kebun di peta';
+    $('#hint').textContent = closed ? 'Seret titik putih untuk merapikan batas' : 'Klik sudut-sudut kebun atau kapling di peta';
     $('#draw-err').hidden = true;
 
     edgeMarkers.forEach((m) => m.remove());
@@ -211,7 +201,7 @@
     if (res?.id) draw.selectFeature(res.id);
     fromFile = true;
     const xs = ring.map((c) => c[0]), ys = ring.map((c) => c[1]);
-    map.fitBounds([[Math.min(...xs), Math.min(...ys)], [Math.max(...xs), Math.max(...ys)]], { padding: 80, maxZoom: 17 });
+    map.fitBounds([[Math.min(...xs), Math.min(...ys)], [Math.max(...xs), Math.max(...ys)]], { padding: 80, maxZoom: 19 });
     update();
   }
 
@@ -393,7 +383,7 @@
     if (rmap) rmap.remove();
     const style = structuredClone(baseStyle);
     style.layers.forEach((l) => l.layout && (l.layout.visibility = 'visible'));
-    rmap = new maplibregl.Map({ container: 'rmap', style, bounds, fitBoundsOptions: { padding: 70, maxZoom: 16 }, attributionControl: { compact: true } });
+    rmap = new maplibregl.Map({ container: 'rmap', style, bounds, fitBoundsOptions: { padding: 70, maxZoom: 19 }, attributionControl: { compact: true } });
     rmap.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'bottom-right');
     rmap.once('style.load', () => {
       rmap.addSource('parcel', { type: 'geojson', data: { type: 'Feature', geometry: parcel.geometry, properties: {} } });
@@ -429,7 +419,7 @@
       return;
     }
     const parcel = await api('GET', `/parcels/${check.parcel_id}`).catch(() => null);
-    $('#r-title').textContent = parcel?.name || `Petak ${parcel ? fmt(parcel.area_ha, 2) + ' ha' : ''}`;
+    $('#r-title').textContent = parcel?.name || `Petak ${parcel ? fmtArea(parcel.area_ha * 10000) : ''}`;
 
     if (['queued', 'running'].includes(check.status)) {
       $('#r-meta').textContent = 'Hasil Cek Kebun · sedang diperiksa';
@@ -446,7 +436,7 @@
 
     const L = LABEL[check.label] || LABEL.yellow;
     const when = check.finished_at ? new Date(check.finished_at).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' }) : '';
-    $('#r-meta').textContent = `Hasil Cek Kebun · selesai ${when}${parcel ? ' · ' + fmt(parcel.area_ha, 2) + ' ha' : ''}`;
+    $('#r-meta').textContent = `Hasil Cek Kebun · selesai ${when}${parcel ? ' · ' + fmtArea(parcel.area_ha * 10000) : ''}`;
     $('#banner').className = `banner ${L.cls}`;
     $('#banner').innerHTML = `${ICON[check.label] || ICON.yellow}<div><h3>${L.title}</h3><p>${esc(check.headline)}</p></div>`;
     $('#r-rows').innerHTML = rows(check);

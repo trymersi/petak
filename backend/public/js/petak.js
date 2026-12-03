@@ -120,7 +120,7 @@ window.Petak = (() => {
   const VERIF = ['Digambar penjual', 'Direkam GPS', 'Cocok dengan bidang BPN'];
   const verifChip = (lvl) => `<span class="chip ${lvl >= 2 ? 'chip-solid' : 'chip-line' + (lvl === 1 ? ' gps' : '')}">${VERIF[lvl] || VERIF[0]}</span>`;
   const COLORS = { green: '#22C55E', yellow: '#F59E0B', red: '#EF4444', null: '#F9FAFB' };
-  const LAND = { sawit: 'Kebun sawit', karet: 'Kebun karet', kosong: 'Lahan kosong', campuran: 'Kebun campuran', lain: 'Lahan' };
+  const LAND = { sawit: 'Kebun sawit', karet: 'Kebun karet', kosong: 'Lahan kosong', campuran: 'Kebun campuran', kapling: 'Tanah kapling', lain: 'Lahan' };
 
   /** Gambar mini petak (SVG) di atas latar hijau gaya satelit: tanpa memanggil layanan peta. */
   function thumb(geometry, label) {
@@ -137,13 +137,16 @@ window.Petak = (() => {
     return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="${W}" height="${H}" fill="#47663E"/><circle cx="40" cy="30" r="70" fill="#7A9A5E" opacity=".25"/><circle cx="280" cy="160" r="80" fill="#2E4A2B" opacity=".5"/><path d="M200 -10 120 200" stroke="#D6CFA6" stroke-opacity=".55" stroke-width="3"/><path d="${path}" fill="${c}" fill-opacity=".25" stroke="${c}" stroke-width="2.5" stroke-linejoin="round"/></svg>`;
   }
 
+  /** per m² untuk kapling (< 1 ha), per ha untuk kebun */
+  const unitPrice = (price, m2) => (m2 < 10000 ? rupiah(Math.round(price / Math.max(1, m2))) + '/m²' : rupiah(price / (m2 / 10000)) + '/ha');
+
   function card(p, geometry) {
     const img = p.photo ? `<img src="${esc(p.photo)}" alt="" loading="lazy">` : thumb(geometry, p.label);
     return `<a class="lcard" href="/petak/${esc(p.slug)}" data-id="${esc(p.id)}">
       <div class="lthumb">${img}${chip(p.label)}</div>
       <div class="lbody">
         <span class="lprice num">${rupiah(p.price_idr)}</span>
-        <span class="lmeta num">${rupiah(p.price_per_ha)}/ha · ${fmt(p.area_ha, 2)} ha</span>
+        <span class="lmeta num">${unitPrice(p.price_idr, p.area_ha * 10000)} · ${fmtArea(p.area_ha * 10000)}</span>
         <span style="font-size:14px">${esc(LAND[p.land_use] || 'Lahan')} · ${esc(p.location)}</span>
         <span class="ltags">${verifChip(p.verification_level)}<span class="chip chip-line">${esc(p.doc_type)}</span></span>
       </div></a>`;
@@ -156,11 +159,11 @@ window.Petak = (() => {
     return {
       version: 8,
       sources: {
-        sat: { type: 'raster', tileSize: 256, maxzoom: 19, tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'], attribution: 'Citra © Esri, Maxar' },
+        sat: satSource(),
         kawasan: { type: 'raster', tileSize: 256, tiles: [kemenhutTiles('Peta_Interaktif_2026/KWSHUTAN_AR_250K', NO_APL)], attribution: 'Kawasan hutan © Kemenhut' },
       },
       layers: [
-        { id: 'sat', type: 'raster', source: 'sat' },
+        { id: 'sat', type: 'raster', source: 'sat', paint: satPaint },
         { id: 'kawasan', type: 'raster', source: 'kawasan', paint: { 'raster-opacity': 0.5 }, layout: { visibility: showKawasan ? 'visible' : 'none' } },
       ],
     };
@@ -173,5 +176,5 @@ window.Petak = (() => {
     return [[Math.min(...xs), Math.min(...ys)], [Math.max(...xs), Math.max(...ys)]];
   };
 
-  return { $, esc, fmt, rupiah, api, login, meReady, me: () => me, chip, verifChip, thumb, card, mapStyle, labelColorExpr, bounds, LAND, COLORS };
+  return { $, esc, fmt, rupiah, unitPrice, api, login, meReady, me: () => me, chip, verifChip, thumb, card, mapStyle, labelColorExpr, bounds, LAND, COLORS };
 })();
