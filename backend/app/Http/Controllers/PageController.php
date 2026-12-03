@@ -67,7 +67,7 @@ class PageController extends Controller
         $check = $listing->latestCheck();
         abort_unless($check, 404);
 
-        return $pdf->make($check)->download('cek-kebun-'.$listing->slug.'.pdf');
+        return $pdf->make($check)->download('cek-lokasi-'.$listing->slug.'.pdf');
     }
 
     private function ogCaption(\GdImage $img, Listing $l, ?string $label): void

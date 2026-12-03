@@ -24,10 +24,10 @@
 <main class="wrap">
   <a href="/akun" class="muted" style="font-size:14px">← Petak saya</a>
   <h1 style="margin-top:8px">{{ $id ? 'Ubah iklan' : 'Buat iklan' }}</h1>
-  <p class="muted" id="sub">Batas petak dan hasil Cek Kebun ikut tampil di iklan.</p>
+  <p class="muted" id="sub">Batas petak dan hasil Cek Lokasi ikut tampil di iklan.</p>
 
   <form id="f" hidden>
-    <div class="field"><label for="title">Judul iklan</label><input type="text" id="title" name="title" required minlength="10" maxlength="160" placeholder="Kebun sawit produktif 5 ha, umur 9 tahun"></div>
+    <div class="field"><label for="title">Judul iklan</label><input type="text" id="title" name="title" required minlength="10" maxlength="160" placeholder="mis. Tanah kapling 10×15 m dekat jalan utama"></div>
     <div class="row">
       <div class="field"><label for="land_use">Jenis lahan</label><select id="land_use" name="land_use" required>@foreach (Listing::LAND_USES as $k => $v)<option value="{{ $k }}">{{ $v }}</option>@endforeach</select></div>
       <div class="field"><label for="location_text">Lokasi</label><input type="text" id="location_text" name="location_text" required maxlength="120" placeholder="Desa, Kecamatan, Kabupaten"></div>
@@ -38,7 +38,7 @@
     </div>
     <label style="display:flex;gap:8px;align-items:center;font-size:14.5px"><input type="checkbox" name="negotiable" checked> Harga bisa nego</label>
 
-    <div class="sec">Detail kebun <span class="muted" style="font-weight:400;font-size:13.5px">(opsional, tapi pembeli suka)</span></div>
+    <div class="sec">Detail lokasi <span class="muted" style="font-weight:400;font-size:13.5px">(opsional, tapi pembeli suka)</span></div>
     <div class="row">
       <div class="field"><label for="plant_year">Tahun tanam</label><input type="number" id="plant_year" name="plant_year" min="1950" max="{{ now()->year }}"></div>
       <div class="field"><label for="trees_count">Jumlah pohon</label><input type="number" id="trees_count" name="trees_count" min="0"></div>
@@ -47,7 +47,7 @@
       <div class="field"><label for="yield_kg_month">Hasil per bulan (kg)</label><input type="number" id="yield_kg_month" name="yield_kg_month" min="0"></div>
       <div class="field"><label for="road_access">Akses jalan</label><select id="road_access" name="road_access"><option value="">—</option>@foreach (Listing::ROADS as $k => $v)<option value="{{ $k }}">{{ $v }}</option>@endforeach</select></div>
     </div>
-    <div class="field"><label for="description">Deskripsi</label><textarea id="description" name="description" maxlength="5000" placeholder="Kondisi kebun, alasan jual, fasilitas (pondok, parit), jarak ke PKS…"></textarea></div>
+    <div class="field"><label for="description">Deskripsi</label><textarea id="description" name="description" maxlength="5000" placeholder="Kondisi lokasi, alasan jual, fasilitas (pondok, parit), jarak ke PKS…"></textarea></div>
 
     <div class="sec" id="photos-sec" hidden>Foto <span class="muted" style="font-weight:400;font-size:13.5px">maks. 10 · foto dengan lokasi GPS di dalam petak diberi tanda</span></div>
     <div class="photos" id="photos" hidden></div>
@@ -164,9 +164,9 @@
     if (!p) return (location.href = '/akun');
     if (p.listing) return (location.href = `/akun/iklan/${p.listing.id}`);
     areaHa = p.area_ha;
-    f.title.value = `${p.name ? p.name + ', ' : ''}${p.area_ha < 1 ? 'tanah kapling' : 'kebun'} ${fmtArea(p.area_ha * 10000)}`;
+    f.title.value = `${p.name ? p.name + ', ' : ''}${p.area_ha < 1 ? 'tanah kapling' : 'lahan'} ${fmtArea(p.area_ha * 10000)}`;
     if (p.area_ha < 1) f.land_use.value = 'kapling';
-    $('#sub').textContent = `Petak ${fmtArea(p.area_ha * 10000)}${p.latest_check ? ' · Cek Kebun: ' + ({ green: 'risiko rendah', yellow: 'perlu dicek', red: 'risiko tinggi' })[p.latest_check.label] : ' · belum dicek'}`;
+    $('#sub').textContent = `Petak ${fmtArea(p.area_ha * 10000)}${p.latest_check ? ' · Cek Lokasi: ' + ({ green: 'risiko rendah', yellow: 'perlu dicek', red: 'risiko tinggi' })[p.latest_check.label] : ' · belum dicek'}`;
   }
   f.hidden = false;
 })();

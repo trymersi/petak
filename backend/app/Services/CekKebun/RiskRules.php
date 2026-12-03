@@ -3,7 +3,7 @@
 namespace App\Services\CekKebun;
 
 /**
- * Aturan label Cek Kebun. Fungsi murni: masukan = temuan per lapisan, keluaran = label + kalimat utama.
+ * Aturan label Cek Lokasi. Fungsi murni: masukan = temuan per lapisan, keluaran = label + kalimat utama.
  *
  * Temuan: ['layer' => ..., 'status' => ok|unavailable, 'overlap_pct' => ?, 'distance_m' => ?, 'detail' => [...]]
  */

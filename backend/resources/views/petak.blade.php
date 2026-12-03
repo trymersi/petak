@@ -4,7 +4,7 @@
   use App\Models\Listing;
   $labelInfo = ['green' => ['chip-green', 'Risiko rendah'], 'yellow' => ['chip-yellow', 'Perlu dicek'], 'red' => ['chip-red', 'Risiko tinggi']][$check?->label] ?? ['chip-gray', 'Belum dicek'];
   $verif = ['Digambar penjual', 'Direkam GPS', 'Cocok dengan bidang BPN'][$l->parcel->verification_level] ?? 'Digambar penjual';
-  $desc = Listing::LAND_USES[$l->land_use].' '.PageController::area($l->parcel->area_m2).' di '.$l->location_text.', '.PageController::rupiah($l->price_idr).' ('.PageController::unitPrice($l).'). Label Cek Kebun: '.$labelInfo[1].'.';
+  $desc = Listing::LAND_USES[$l->land_use].' '.PageController::area($l->parcel->area_m2).' di '.$l->location_text.', '.PageController::rupiah($l->price_idr).' ('.PageController::unitPrice($l).'). Label Cek Lokasi: '.$labelInfo[1].'.';
   $statusNote = ['sold' => 'Iklan ini sudah terjual.', 'draft' => 'Draf: belum terlihat publik.', 'in_review' => 'Sedang ditinjau moderator, belum terlihat publik.', 'expired' => 'Masa tayang habis. Tayangkan ulang dari Petak saya.', 'removed' => 'Iklan diturunkan'.($l->removed_reason ? ': '.$l->removed_reason : '.')][$l->status] ?? null;
 @endphp
 @section('title', $l->title)
@@ -72,7 +72,7 @@
           <div class="layer-toggle"><label><input type="checkbox" id="kawasan"> Kawasan hutan</label><br><label><input type="checkbox" id="sharp"> Citra lebih tajam</label></div>
         </div>
         @foreach ($l->photos->take(2) as $p)
-          <img src="{{ $p->url() }}" alt="Foto kebun {{ $loop->iteration }}" loading="lazy" data-full="{{ $p->url() }}">
+          <img src="{{ $p->url() }}" alt="Foto lokasi {{ $loop->iteration }}" loading="lazy" data-full="{{ $p->url() }}">
         @endforeach
       </div>
       @if ($l->photos->count() > 2)
@@ -98,7 +98,7 @@
         <div><small>Keliling</small><b class="num">{{ number_format($l->parcel->perimeter_m, 0, ',', '.') }} m</b></div>
       </div>
 
-      <h2>Cek Kebun</h2>
+      <h2>Cek Lokasi</h2>
       <div class="risk {{ $labelInfo[0] }}">
         <b>{{ $labelInfo[1] }}</b>
         @if ($check)
@@ -108,7 +108,7 @@
             <span class="muted" style="font-size:13px;align-self:center">Diperiksa {{ $check->finished_at?->timezone('Asia/Jakarta')->translatedFormat('j M Y') }} · aturan {{ $check->rules_version }}</span>
           </div>
         @else
-          Penjual belum menjalankan Cek Kebun untuk petak ini. Anda bisa memeriksanya sendiri dengan menggambar ulang batasnya di <a href="/cek">Cek Kebun</a>.
+          Penjual belum menjalankan Cek Lokasi untuk petak ini. Anda bisa memeriksanya sendiri dengan menggambar ulang batasnya di <a href="/cek">Cek Lokasi</a>.
         @endif
       </div>
       <div class="note" style="margin-top:12px">Hasil indikatif, bukan dokumen hukum. Cocokkan batas dengan sertifikat dan bidang di BPN, dan kunjungi lokasi sebelum bertransaksi.</div>
@@ -123,7 +123,7 @@
         <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px">
           @foreach ($l->photos as $p)
             <figure>
-              <img src="{{ $p->url() }}" alt="Foto kebun {{ $loop->iteration }}" loading="lazy" style="border-radius:8px;aspect-ratio:4/3;object-fit:cover;width:100%">
+              <img src="{{ $p->url() }}" alt="Foto lokasi {{ $loop->iteration }}" loading="lazy" style="border-radius:8px;aspect-ratio:4/3;object-fit:cover;width:100%">
               <figcaption style="font-size:12.5px;margin-top:4px" class="{{ $p->inside_parcel ? '' : 'muted' }}">
                 {{ $p->inside_parcel === true ? '📍 Diambil di dalam petak' : ($p->inside_parcel === false ? 'Lokasi foto di luar petak' : 'Tanpa data lokasi') }}
                 {{ $p->taken_at ? '· '.$p->taken_at->translatedFormat('j M Y') : '' }}

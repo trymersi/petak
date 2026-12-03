@@ -37,8 +37,8 @@ Route::get('/', function () {
         ],
         'roadmap' => [
             ['when' => 'Minggu 1–2', 'title' => 'Akses data & fondasi', 'desc' => 'Uji layanan Kemenhut dan FIRMS, skema PostGIS, login OTP, Docker.', 'state' => 'done'],
-            ['when' => 'Minggu 3–5', 'title' => 'Petak & Cek Kebun', 'desc' => 'Validasi poligon, hitung luas, job Cek Kebun, aturan label, tes otomatis.', 'state' => 'done'],
-            ['when' => 'Minggu 3–5', 'title' => 'Web: gambar petak di peta', 'desc' => 'Peta satelit, gambar batas atau unggah KML, login OTP, hasil Cek Kebun di browser.', 'state' => 'done'],
+            ['when' => 'Minggu 3–5', 'title' => 'Petak & Cek Lokasi', 'desc' => 'Validasi poligon, hitung luas, job Cek Lokasi, aturan label, tes otomatis.', 'state' => 'done'],
+            ['when' => 'Minggu 3–5', 'title' => 'Web: gambar petak di peta', 'desc' => 'Peta satelit, gambar batas atau unggah KML, login OTP, hasil Cek Lokasi di browser.', 'state' => 'done'],
             ['when' => 'Minggu 6–8', 'title' => 'Iklan & peta pencarian', 'desc' => 'Pasang iklan dengan foto, cari di peta, halaman berbagi dengan pratinjau WhatsApp, PDF laporan.', 'state' => 'done'],
             ['when' => 'Minggu 9–10', 'title' => 'Moderasi & pembayaran', 'desc' => 'Antrean moderasi, laporan, petak tumpang tindih (selesai). Midtrans/Xendit menunggu akun merchant.', 'state' => 'doing'],
             ['when' => 'Minggu 11–12', 'title' => 'Uji ke penjual kebun', 'desc' => 'Uji langsung di Threads dan grup Facebook Riau.', 'state' => 'next'],

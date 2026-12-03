@@ -39,7 +39,7 @@
     let q;
     try { q = await api('GET', '/admin/queue'); } catch (e) { $('#gate').textContent = e.message; $('#gate').hidden = false; return; }
     $('#content').hidden = false;
-    $('#stats').innerHTML = `<div><b>${q.counts.live}</b>iklan tayang</div><div><b>${q.counts.users}</b>pengguna</div><div><b>${q.counts.checks_today}</b>Cek Kebun hari ini</div><div><b>${q.in_review.length + q.reports.length + q.overlaps.length}</b>antrean</div>`;
+    $('#stats').innerHTML = `<div><b>${q.counts.live}</b>iklan tayang</div><div><b>${q.counts.users}</b>pengguna</div><div><b>${q.counts.checks_today}</b>Cek Lokasi hari ini</div><div><b>${q.in_review.length + q.reports.length + q.overlaps.length}</b>antrean</div>`;
     $('#review').innerHTML = q.in_review.map((l) => `<div class="item"><div class="grow">
         <a href="${esc(l.url)}" target="_blank"><b>${esc(l.title)}</b></a> ${chip(l.check?.label ?? null)}
         <div class="muted" style="font-size:13.5px">${rupiah(l.price_idr)} · ${fmtArea(l.parcel.area_ha * 10000)} · ${esc(l.location_text)}</div>

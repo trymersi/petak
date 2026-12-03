@@ -19,7 +19,7 @@
 @section('body')
 <main class="wrap">
   <h1>Petak saya</h1>
-  <p class="muted">Petak yang Anda gambar, hasil Cek Kebun, dan iklan Anda.</p>
+  <p class="muted">Petak yang Anda gambar, hasil Cek Lokasi, dan iklan Anda.</p>
   <div id="gate" hidden class="card empty" style="margin-top:24px"><p>Masuk dulu untuk melihat petak Anda.</p><br><button class="btn btn-primary" id="gate-login">Masuk dengan nomor HP</button></div>
 
   <div id="content" hidden>
@@ -27,7 +27,7 @@
     <div class="card"><table><thead><tr><th>Iklan</th><th>Status</th><th>Harga</th><th>Dilihat · WA</th><th></th></tr></thead><tbody id="listings"></tbody></table></div>
 
     <h2>Petak <a class="btn btn-primary btn-sm" href="/cek">+ Gambar petak baru</a></h2>
-    <div class="card"><table><thead><tr><th>Petak</th><th>Luas</th><th>Cek Kebun</th><th>Iklan</th><th></th></tr></thead><tbody id="parcels"></tbody></table></div>
+    <div class="card"><table><thead><tr><th>Petak</th><th>Luas</th><th>Cek Lokasi</th><th>Iklan</th><th></th></tr></thead><tbody id="parcels"></tbody></table></div>
   </div>
 </main>
 @endsection

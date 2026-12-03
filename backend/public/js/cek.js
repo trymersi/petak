@@ -1,4 +1,4 @@
-/* Cek Kebun web: gambar petak → masuk (OTP) → simpan → Cek Kebun → hasil. Tanpa build step. */
+/* Cek Lokasi web: gambar petak → masuk (OTP) → simpan → Cek Lokasi → hasil. Tanpa build step. */
 (() => {
   const P = window.PETAK;
   const $ = (s) => document.querySelector(s);
@@ -142,7 +142,7 @@
     setCheck('size', closed ? (sizeOk ? 'ok' : 'bad') : null);
     setCheck('riau', closed ? (inRiau ? 'ok' : 'bad') : null);
     $('#go').disabled = !(closed && sizeOk && inRiau);
-    $('#hint').textContent = closed ? 'Seret titik putih untuk merapikan batas' : 'Klik sudut-sudut kebun atau kapling di peta';
+    $('#hint').textContent = closed ? 'Seret titik putih untuk merapikan batas' : 'Klik sudut-sudut lokasi di peta';
     $('#draw-err').hidden = true;
 
     edgeMarkers.forEach((m) => m.remove());
@@ -190,7 +190,7 @@
     } catch {
       /* ditangani di bawah */
     }
-    if (!poly) return showDrawError('Tidak menemukan poligon di file ini. Pastikan file berisi batas kebun (bukan titik atau garis).');
+    if (!poly) return showDrawError('Tidak menemukan poligon di file ini. Pastikan file berisi batas lokasi (bukan titik atau garis).');
 
     const ring = poly.coordinates[0];
     if (ring[0][0] !== ring.at(-1)[0] || ring[0][1] !== ring.at(-1)[1]) ring.push(ring[0]);
@@ -219,7 +219,7 @@
       showDrawError(e.message);
       btn.disabled = false;
     } finally {
-      btn.textContent = 'Cek risiko kebun ini';
+      btn.textContent = 'Cek risiko lokasi ini';
     }
   }
 
@@ -366,11 +366,11 @@
     if (k?.result === 'overlap') items.push('Minta penjual menunjukkan bukti pelepasan kawasan hutan atau persetujuan penggunaan kawasan dari Kemenhut.');
     else if (k?.result === 'near') items.push('Batas kawasan hutan dekat. Pastikan patok batas di lapangan dan minta peta bidang dari BPN.');
     if (by.pippib?.result === 'overlap') items.push('Petak masuk peta moratorium (hutan primer/gambut). Izin baru di area ini umumnya tidak diterbitkan.');
-    if (by.deforestasi?.result === 'overlap') items.push('Ada pembukaan hutan setelah 2020. Ini penting kalau hasil kebun akan dijual ke pembeli yang mensyaratkan EUDR.');
+    if (by.deforestasi?.result === 'overlap') items.push('Ada pembukaan hutan setelah 2020. Ini penting kalau hasil panennya akan dijual ke pembeli yang mensyaratkan EUDR.');
     if (by.titik_api?.detail?.inside > 0) items.push('Tanyakan ke penjual atau warga sekitar soal kebakaran di petak ini, dan periksa kondisi tanaman saat kunjungan.');
     if (check.findings.some((f) => f.status !== 'ok')) items.push('Sebagian data belum bisa diperiksa. Jalankan cek ulang beberapa saat lagi.');
     items.push('Cocokkan batas petak dengan sertifikat dan bidang tanah di BPN (Bhumi ATR/BPN).');
-    items.push('Kunjungi lokasi dan pastikan batas yang digambar sesuai dengan kebun yang ditawarkan.');
+    items.push('Kunjungi lokasi dan pastikan batas yang digambar sesuai dengan lokasi yang ditawarkan.');
     return items.map((t) => `<li>${esc(t)}</li>`).join('');
   }
 
@@ -422,7 +422,7 @@
     $('#r-title').textContent = parcel?.name || `Petak ${parcel ? fmtArea(parcel.area_ha * 10000) : ''}`;
 
     if (['queued', 'running'].includes(check.status)) {
-      $('#r-meta').textContent = 'Hasil Cek Kebun · sedang diperiksa';
+      $('#r-meta').textContent = 'Hasil Cek Lokasi · sedang diperiksa';
       if (parcel && !rmap) drawResultMap(parcel, check);
       pollTimer = setTimeout(() => showResult(checkId), 2500);
       return;
@@ -436,7 +436,7 @@
 
     const L = LABEL[check.label] || LABEL.yellow;
     const when = check.finished_at ? new Date(check.finished_at).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' }) : '';
-    $('#r-meta').textContent = `Hasil Cek Kebun · selesai ${when}${parcel ? ' · ' + fmtArea(parcel.area_ha * 10000) : ''}`;
+    $('#r-meta').textContent = `Hasil Cek Lokasi · selesai ${when}${parcel ? ' · ' + fmtArea(parcel.area_ha * 10000) : ''}`;
     $('#banner').className = `banner ${L.cls}`;
     $('#banner').innerHTML = `${ICON[check.label] || ICON.yellow}<div><h3>${L.title}</h3><p>${esc(check.headline)}</p></div>`;
     $('#r-rows').innerHTML = rows(check);

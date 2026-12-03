@@ -9,7 +9,7 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<title>Laporan Cek Kebun {{ $check->id }}</title>
+<title>Laporan Cek Lokasi {{ $check->id }}</title>
 <style>
   @page { margin: 24px 34px 44px; }
   body { font-family: DejaVu Sans, sans-serif; color: #111827; font-size: 10.5px; line-height: 1.45; }
@@ -33,11 +33,11 @@
 </style>
 </head>
 <body>
-<div class="foot">Petak · Laporan Cek Kebun {{ $check->id }} · aturan {{ $check->rules_version }} · dibuat {{ now($tz)->format('d-m-Y H:i') }} WIB · Hasil indikatif, bukan dokumen hukum.</div>
+<div class="foot">Petak · Laporan Cek Lokasi {{ $check->id }} · aturan {{ $check->rules_version }} · dibuat {{ now($tz)->format('d-m-Y H:i') }} WIB · Hasil indikatif, bukan dokumen hukum.</div>
 
 <table class="head" width="100%"><tr>
   <td>
-    <div class="brand">Petak · Laporan Cek Kebun</div>
+    <div class="brand">Petak · Laporan Cek Lokasi</div>
     <h1>{{ $parcel?->name ?: 'Petak '.$fmt(($parcel?->area_m2 ?? 0) / 10000, 2).' ha' }}</h1>
     <div class="muted">Luas {{ $fmt(($parcel?->area_m2 ?? 0) / 10000, 2) }} ha · keliling {{ $fmt($parcel?->perimeter_m ?? 0) }} m · diperiksa {{ $check->finished_at?->timezone($tz)->format('d-m-Y H:i') }} WIB</div>
   </td>

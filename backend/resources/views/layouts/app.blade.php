@@ -102,7 +102,7 @@
   </a>
   <nav aria-label="Navigasi utama">
     <a href="/cari" @class(['on' => request()->is('cari', 'petak/*')])>Cari<span class="hide-sm"> lahan</span></a>
-    <a href="/cek" @class(['on' => request()->is('cek')])>Cek Kebun</a>
+    <a href="/cek" @class(['on' => request()->is('cek')])>Cek Lokasi</a>
     <a href="/akun" @class(['on' => request()->is('akun*')])><span class="hide-sm">Petak saya</span><span class="show-sm">Akun</span></a>
   </nav>
   <span class="spacer"></span>

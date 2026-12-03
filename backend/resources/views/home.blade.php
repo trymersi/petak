@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Petak · Pasar kebun berbasis petak dengan Cek Kebun</title>
-<meta name="description" content="Petak menampilkan setiap iklan kebun sebagai petak bergaris batas di peta, lengkap dengan cek risiko kawasan hutan, moratorium, deforestasi, dan titik api.">
-<meta property="og:title" content="Petak · Cari kebun dengan batas yang jelas">
-<meta property="og:description" content="Pasar kebun & lahan berbasis petak, dengan cek risiko otomatis dari data resmi Kemenhut dan NASA FIRMS.">
+<title>Petak · Pasar kebun berbasis petak dengan Cek Lokasi</title>
+<meta name="description" content="Petak menampilkan setiap iklan lahan sebagai petak bergaris batas di peta, lengkap dengan cek risiko kawasan hutan, moratorium, deforestasi, dan titik api.">
+<meta property="og:title" content="Petak · Cari lahan dengan batas yang jelas">
+<meta property="og:description" content="Pasar lahan berbasis petak, dengan cek risiko otomatis dari data resmi Kemenhut dan NASA FIRMS.">
 <meta property="og:image" content="{{ url('img/w01-beranda.webp') }}">
 <meta name="theme-color" content="#1F6B4A">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -208,7 +208,7 @@
     </a>
     <div class="nav-links">
       <a href="#masalah">Masalah</a>
-      <a href="#cek-kebun">Cek Kebun</a>
+      <a href="#cek-kebun">Cek Lokasi</a>
       <a href="#data">Sumber data</a>
       <a href="#desain">Desain</a>
       <a href="#roadmap">Roadmap</a>
@@ -216,7 +216,7 @@
     </div>
     <span class="spacer"></span>
     <a class="btn btn-secondary btn-sm" href="/cari">Cari lahan</a>
-    <a class="btn btn-secondary btn-sm" href="/cek">Coba Cek Kebun</a>
+    <a class="btn btn-secondary btn-sm" href="/cek">Coba Cek Lokasi</a>
     <a class="btn btn-primary btn-sm" href="https://github.com/trymersi/petak">
       <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.38v-1.34c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.05-.49.05-.49.8.06 1.23.83 1.23.83.72 1.22 1.87.87 2.33.66.07-.52.28-.87.5-1.07-1.78-.2-3.65-.89-3.65-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.22 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15 0 3.07-1.87 3.75-3.66 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 8 0"/></svg>
       GitHub
@@ -227,17 +227,17 @@
 <header class="hero" id="top">
   <div class="wrap">
     <div>
-      <div class="eyebrow">Pasar kebun &amp; lahan berbasis petak · Riau</div>
-      <h1>Cari kebun dengan batas yang jelas. Cek risikonya sebelum membeli.</h1>
+      <div class="eyebrow">Pasar lahan berbasis petak · Riau</div>
+      <h1>Cari lahan dengan batas yang jelas. Cek risikonya sebelum membeli.</h1>
       <p class="lead">Setiap iklan tampil sebagai petak bergaris batas di peta satelit, lengkap dengan cek otomatis: apakah beririsan dengan kawasan hutan, moratorium, deforestasi setelah 2020, atau bekas titik api.</p>
       <div class="hero-cta">
-        <a class="btn btn-primary" href="/cek">Coba Cek Kebun</a>
+        <a class="btn btn-primary" href="/cek">Coba Cek Lokasi</a>
         <a class="btn btn-secondary" href="/cari">Cari lahan di peta</a>
       </div>
-      <div class="status"><span class="pulse" aria-hidden="true"></span> MVP · Cek Kebun, iklan, peta pencarian, dan PDF laporan sudah bisa dicoba</div>
+      <div class="status"><span class="pulse" aria-hidden="true"></span> MVP · Cek Lokasi, iklan, peta pencarian, dan PDF laporan sudah bisa dicoba</div>
     </div>
 
-    <div class="map" role="img" aria-label="Ilustrasi peta satelit dengan petak kebun berlabel hijau, kuning, dan merah">
+    <div class="map" role="img" aria-label="Ilustrasi peta satelit dengan petak lahan berlabel hijau, kuning, dan merah">
       <svg viewBox="0 0 500 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
         <defs>
           <pattern id="rows" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(28)"><path d="M0 7h14" stroke="#ffffff" stroke-opacity=".06" stroke-width="5"/></pattern>
@@ -285,7 +285,7 @@
   <div class="wrap">
     <div class="head">
       <div class="eyebrow">Kenapa Petak</div>
-      <h2>Pembeli kebun sering membeli tanpa tahu risikonya</h2>
+      <h2>Pembeli lahan sering membeli tanpa tahu risikonya</h2>
       <p class="section-lead">Apakah lahannya masuk kawasan hutan? Tumpang tindih dengan klaim lain? Terdeforestasi setelah 2020? Iklan yang ada tidak menjawab satu pun.</p>
     </div>
     <div class="grid g3">
@@ -306,9 +306,9 @@
       <div class="module">
         <div class="icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1F6B4A" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.5 9 4l6 2.5L21 4v13.5L15 20l-6-2.5L3 20z"/><path d="M9 4v13.5M15 6.5V20"/></svg></div>
         <h3>Pasar Petak</h3>
-        <p style="color:var(--muted);margin-top:8px">Iklan kebun berbentuk petak di peta satelit.</p>
+        <p style="color:var(--muted);margin-top:8px">Iklan lahan berbentuk petak di peta satelit.</p>
         <ul>
-          <li>Gambar batas di peta, rekam GPS keliling kebun, atau impor KML</li>
+          <li>Gambar batas di peta, rekam GPS keliling lokasi, atau impor KML</li>
           <li>Filter kabupaten, luas, harga per ha, umur tanam, dan label risiko</li>
           <li>Link petak siap dibagikan ke WhatsApp, Facebook, dan Threads</li>
           <li>Hubungi penjual lewat WhatsApp: platform tidak ikut transaksi</li>
@@ -316,7 +316,7 @@
       </div>
       <div class="module">
         <div class="icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1F6B4A" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.2 7.5 9.5 4.3-1.3 7.5-4.9 7.5-9.5V6z"/><path d="m8.8 12 2.3 2.3 4.3-4.6"/></svg></div>
-        <h3>Cek Kebun</h3>
+        <h3>Cek Lokasi</h3>
         <p style="color:var(--muted);margin-top:8px">Laporan risiko per petak, selesai dalam hitungan detik.</p>
         <ul>
           <li>Kawasan hutan per fungsi: konservasi, lindung, produksi</li>
@@ -347,7 +347,7 @@
       <div class="row" role="row"><span role="cell"><span class="chip chip-red">{!! $chipIcon['red'] !!} Risiko tinggi</span></span><p role="cell">Lebih dari 5% petak masuk kawasan hutan, <b>atau</b> ≥ 1% masuk peta moratorium PIPPIB, <b>atau</b> lebih dari 5% terdeforestasi setelah 2020.</p></div>
       <div class="row" role="row"><span role="cell"><span class="chip chip-yellow">{!! $chipIcon['yellow'] !!} Perlu dicek</span></span><p role="cell">Irisan kawasan 0–5%, <b>atau</b> batas kawasan kurang dari 500 m, <b>atau</b> ada deforestasi kecil, <b>atau</b> ada titik api di dalam petak, <b>atau</b> ada sumber data yang gagal diperiksa.</p></div>
       <div class="row" role="row"><span role="cell"><span class="chip chip-green">{!! $chipIcon['green'] !!} Risiko rendah</span></span><p role="cell">Tidak memenuhi satu pun syarat di atas.</p></div>
-      <div class="row" role="row"><span role="cell"><span class="chip chip-gray">{!! $chipIcon['gray'] !!} Belum dicek</span></span><p role="cell">Cek Kebun belum dijalankan untuk petak ini.</p></div>
+      <div class="row" role="row"><span role="cell"><span class="chip chip-gray">{!! $chipIcon['gray'] !!} Belum dicek</span></span><p role="cell">Cek Lokasi belum dijalankan untuk petak ini.</p></div>
     </div>
 
     <div class="note warn">
@@ -381,7 +381,7 @@
     </div>
     <div class="note">
       <svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="#6B7280" stroke-width="1.6" aria-hidden="true"><circle cx="8" cy="8" r="6.2"/><path d="M8 7.2v4M8 4.9v.1"/></svg>
-      <span>Data deforestasi resmi Kemenhut sudah tersedia, jadi MVP tidak membutuhkan Whisp atau Google Earth Engine. Rincian metode: <a href="https://github.com/trymersi/petak/blob/main/docs/05-metodologi-cek-kebun.md">Metodologi Cek Kebun</a>.</span>
+      <span>Data deforestasi resmi Kemenhut sudah tersedia, jadi MVP tidak membutuhkan Whisp atau Google Earth Engine. Rincian metode: <a href="https://github.com/trymersi/petak/blob/main/docs/05-metodologi-cek-kebun.md">Metodologi Cek Lokasi</a>.</span>
     </div>
   </div>
 </section>
@@ -395,13 +395,13 @@
     </div>
     <div class="grid g2">
       <figure class="shot"><div class="bar"><i></i><i></i><i></i></div><img src="/img/w01-beranda.webp" alt="Rancangan beranda web Petak" loading="lazy" width="1200" height="750"><figcaption>Beranda web</figcaption></figure>
-      <figure class="shot"><div class="bar"><i></i><i></i><i></i></div><img src="/img/w10-hasil-cek-kebun.webp" alt="Rancangan halaman hasil Cek Kebun" loading="lazy" width="1200" height="750"><figcaption>Hasil Cek Kebun</figcaption></figure>
+      <figure class="shot"><div class="bar"><i></i><i></i><i></i></div><img src="/img/w10-hasil-cek-kebun.webp" alt="Rancangan halaman hasil Cek Lokasi" loading="lazy" width="1200" height="750"><figcaption>Hasil Cek Lokasi</figcaption></figure>
       <figure class="shot"><div class="bar"><i></i><i></i><i></i></div><img src="/img/w03-detail-petak.webp" alt="Rancangan halaman detail petak" loading="lazy" width="1200" height="750"><figcaption>Detail petak</figcaption></figure>
       <figure class="shot"><div class="bar"><i></i><i></i><i></i></div><img src="/img/w09-gambar-petak.webp" alt="Rancangan langkah menggambar petak di peta" loading="lazy" width="1200" height="750"><figcaption>Gambar petak di peta</figcaption></figure>
     </div>
     <div class="phones">
       <figure class="phone"><div class="frame"><img src="/img/m04-cari.webp" alt="Rancangan layar cari di app" loading="lazy" width="520" height="1125"></div><figcaption>App · Cari di peta</figcaption></figure>
-      <figure class="phone"><div class="frame"><img src="/img/m08-rekam-berjalan.webp" alt="Rancangan layar rekam GPS keliling kebun" loading="lazy" width="520" height="1125"></div><figcaption>App · Rekam GPS keliling kebun</figcaption></figure>
+      <figure class="phone"><div class="frame"><img src="/img/m08-rekam-berjalan.webp" alt="Rancangan layar rekam GPS keliling lokasi" loading="lazy" width="520" height="1125"></div><figcaption>App · Rekam GPS keliling kebun</figcaption></figure>
       <figure class="phone"><div class="frame"><img src="/img/m06-detail-petak.webp" alt="Rancangan layar detail petak di app" loading="lazy" width="520" height="1125"></div><figcaption>App · Detail petak</figcaption></figure>
     </div>
   </div>
@@ -453,7 +453,7 @@
             <tr><td><span class="method m-post">POST</span> <code>/parcels</code></td><td>Simpan petak, hitung luas &amp; keliling</td></tr>
             <tr><td><span class="method m-get">GET</span> <code>/parcels</code></td><td>Daftar petak saya</td></tr>
             <tr><td><span class="method m-del">DELETE</span> <code>/parcels/{id}</code></td><td>Hapus petak</td></tr>
-            <tr><td><span class="method m-post">POST</span> <code>/parcels/{id}/checks</code></td><td>Antrekan Cek Kebun</td></tr>
+            <tr><td><span class="method m-post">POST</span> <code>/parcels/{id}/checks</code></td><td>Antrekan Cek Lokasi</td></tr>
             <tr><td><span class="method m-get">GET</span> <code>/checks/{id}</code></td><td>Label, temuan per lapisan, versi data</td></tr>
           </tbody>
         </table>
@@ -486,8 +486,8 @@
       <details open><summary>Apakah label hijau berarti lahan aman dibeli?</summary><p>Belum tentu. Label adalah hasil indikatif dari peta publik berskala 1:250.000, bukan dokumen hukum. Tetap cek surat tanah, bidang di BPN, dan kunjungi lokasinya.</p></details>
       <details><summary>Dari mana datanya?</summary><p>Kawasan hutan, PIPPIB, dan deforestasi dari Geoportal Planologi Kementerian Kehutanan. Titik api dari arsip NASA FIRMS (satelit VIIRS). Versi setiap lapisan dicatat di setiap hasil cek.</p></details>
       <details><summary>Apakah Petak ikut menjadi perantara transaksi?</summary><p>Tidak. Petak hanya menampilkan informasi dan menghubungkan pembeli dengan penjual lewat WhatsApp. Tidak ada escrow, komisi, atau chat internal.</p></details>
-      <details><summary>Bisakah mengecek lahan yang belum diiklankan?</summary><p>Bisa. Pembeli atau notaris dapat menggambar petak yang ditawarkan kepadanya di luar platform, lalu menjalankan Cek Kebun untuk petak itu.</p></details>
-      <details><summary>Kapan bisa dipakai umum?</summary><p>MVP direncanakan untuk wilayah Riau lebih dulu. Cek Kebun, pemasangan iklan, dan <a href="/cari">peta pencarian</a> sudah bisa dicoba. Login WhatsApp sungguhan dan pembayaran menyusul.</p></details>
+      <details><summary>Bisakah mengecek lahan yang belum diiklankan?</summary><p>Bisa. Pembeli atau notaris dapat menggambar petak yang ditawarkan kepadanya di luar platform, lalu menjalankan Cek Lokasi untuk petak itu.</p></details>
+      <details><summary>Kapan bisa dipakai umum?</summary><p>MVP direncanakan untuk wilayah Riau lebih dulu. Cek Lokasi, pemasangan iklan, dan <a href="/cari">peta pencarian</a> sudah bisa dicoba. Login WhatsApp sungguhan dan pembayaran menyusul.</p></details>
     </div>
   </div>
 </section>
@@ -496,12 +496,12 @@
   <div class="wrap">
     <div>
       <b style="font-size:16px">Petak</b>
-      <p style="margin-top:10px;max-width:28em">Pasar kebun dan lahan berbasis petak, dengan cek risiko otomatis. Bukan perantara transaksi.</p>
+      <p style="margin-top:10px;max-width:28em">Pasar lahan berbasis petak, dengan cek risiko otomatis. Bukan perantara transaksi.</p>
     </div>
     <div><b>Dokumen</b>
       <ul>
         <li><a href="https://github.com/trymersi/petak/blob/main/docs/01-ringkasan-arsitektur.md">Ringkasan &amp; arsitektur</a></li>
-        <li><a href="https://github.com/trymersi/petak/blob/main/docs/05-metodologi-cek-kebun.md">Metodologi Cek Kebun</a></li>
+        <li><a href="https://github.com/trymersi/petak/blob/main/docs/05-metodologi-cek-kebun.md">Metodologi Cek Lokasi</a></li>
         <li><a href="https://github.com/trymersi/petak/blob/main/docs/04-spesifikasi-produksi.md">Spesifikasi produksi</a></li>
       </ul>
     </div>

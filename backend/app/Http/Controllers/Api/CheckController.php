@@ -23,10 +23,10 @@ class CheckController extends Controller
     {
         self::authorize($request, $check);
         if (! in_array($check->status, ['done', 'partial'], true)) {
-            throw new ApiException('check_not_finished', 'Cek Kebun belum selesai.', 409);
+            throw new ApiException('check_not_finished', 'Cek Lokasi belum selesai.', 409);
         }
 
-        return $pdf->make($check)->download('cek-kebun-'.$check->id.'.pdf');
+        return $pdf->make($check)->download('cek-lokasi-'.$check->id.'.pdf');
     }
 
     private static function authorize(Request $request, RiskCheck $check): void

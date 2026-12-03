@@ -2,7 +2,7 @@
 
 # 🌴 Petak
 
-**Pasar kebun & lahan berbasis petak, dengan cek risiko otomatis.**
+**Pasar lahan berbasis petak, dengan cek risiko otomatis.**
 
 Setiap iklan tampil sebagai petak bergaris batas di peta satelit, lengkap dengan
 label risiko 🟢 🟡 🔴: kawasan hutan, moratorium, deforestasi, dan titik api.
@@ -38,7 +38,7 @@ label risiko 🟢 🟡 🔴: kawasan hutan, moratorium, deforestasi, dan titik a
 
 ## 🤔 Kenapa Petak?
 
-> Pembeli kebun sering membeli tanpa tahu apakah lahannya masuk **kawasan hutan**,
+> Pembeli lahan sering membeli tanpa tahu apakah lahannya masuk **kawasan hutan**,
 > **tumpang tindih** dengan klaim lain, atau **terdeforestasi** setelah 2020.
 
 - Satgas PKH telah menguasai kembali **4,09 juta ha** kebun sawit di kawasan hutan, termasuk kebun masyarakat.
@@ -63,7 +63,7 @@ Kontak penjual lewat tombol **WhatsApp**.
 </td>
 <td width="50%" valign="top">
 
-### 🔍 Cek Kebun
+### 🔍 Cek Lokasi
 **Laporan risiko per petak** dalam PDF: kawasan hutan, PIPPIB,
 deforestasi setelah 2020, dan titik api. Hasilnya diberi label
 **merah / kuning / hijau**.
@@ -82,7 +82,7 @@ deforestasi setelah 2020, dan titik api. Hasilnya diberi label
 
 | Peran | Kebutuhan utama | Yang dibayar |
 | --- | --- | --- |
-| 🧑‍🌾 **Penjual** (pemilik kebun) | Iklan cepat laku, terlihat tepercaya | Laporan Cek Kebun, iklan unggulan |
+| 🧑‍🌾 **Penjual** (pemilik kebun) | Iklan cepat laku, terlihat tepercaya | Laporan Cek Lokasi, iklan unggulan |
 | 🤝 **Agen/calo** | Banyak iklan, gampang dibagikan ke WA/FB | Paket agen bulanan |
 | 🔎 **Pembeli** | Cari lahan aman, bandingkan harga | Laporan untuk petak di luar iklan |
 | 🛡️ **Admin** | Moderasi, tangani laporan penipuan | — |
@@ -92,7 +92,7 @@ deforestasi setelah 2020, dan titik api. Hasilnya diberi label
 ```mermaid
 flowchart LR
     A[📱 Daftar<br/>OTP WhatsApp] --> B[✏️ Gambar petak<br/>peta · GPS · KML]
-    B --> C[⏳ Cek Kebun<br/>otomatis 1–3 menit]
+    B --> C[⏳ Cek Lokasi<br/>otomatis 1–3 menit]
     C --> D[📝 Isi data kebun,<br/>harga, surat, foto]
     D --> E[🏷️ Tinjau label<br/>& terbitkan]
     E --> F[🔗 Bagikan ke<br/>WA · FB · Threads]
@@ -107,7 +107,7 @@ flowchart LR
     C --> D[💬 Hubungi penjual<br/>via WhatsApp]
 ```
 
-> **Cek mandiri:** pembeli atau notaris juga bisa menggambar petak yang ditawarkan di luar platform, lalu membeli laporan Cek Kebun-nya.
+> **Cek mandiri:** pembeli atau notaris juga bisa menggambar petak yang ditawarkan di luar platform, lalu membeli laporan Cek Lokasi-nya.
 
 > [!NOTE]
 > **Sengaja tidak dibuat:** escrow, perantara transaksi, dan chat internal.
@@ -124,7 +124,7 @@ Setiap petak diperiksa terhadap empat lapisan data, lalu diberi satu label.
 | 🔴 **Risiko tinggi** | Hampir pasti bermasalah | Irisan dengan kawasan hutan > 5% luas petak, **atau** masuk PIPPIB (≥ 1%), **atau** deforestasi setelah 2020 > 5% |
 | 🟡 **Perlu dicek** | Ada indikasi, cek lebih lanjut | Irisan 0–5%, **atau** jarak ke batas kawasan < 500 m, **atau** deforestasi 0–5%, **atau** ada titik api di dalam petak, **atau** ada lapisan yang gagal diperiksa |
 | 🟢 **Risiko rendah** | Tidak ada temuan | Tidak memenuhi satu pun syarat di atas |
-| ⚪ **Belum dicek** | — | Cek Kebun belum dijalankan |
+| ⚪ **Belum dicek** | — | Cek Lokasi belum dijalankan |
 
 **Sumber data:**
 
@@ -137,7 +137,7 @@ Setiap petak diperiksa terhadap empat lapisan data, lalu diberi satu label.
 | Bidang tanah | Bhumi ATR/BPN (hanya ditautkan) | belum |
 
 Cara kerjanya (layanan Kemenhut hanya membuka gambar peta, jadi irisan dihitung per piksel) ada di
-[Metodologi Cek Kebun](docs/05-metodologi-cek-kebun.md).
+[Metodologi Cek Lokasi](docs/05-metodologi-cek-kebun.md).
 
 > [!WARNING]
 > Label bersifat **indikatif, bukan pendapat hukum**. Data berskala 1:250.000, jadi
@@ -194,7 +194,7 @@ Arah visual: **tenang dan tepercaya seperti aplikasi peta**, bukan ramai seperti
 </details>
 
 <details>
-<summary><b>🌐 Web: peta pencarian, detail petak, gambar petak, hasil Cek Kebun</b></summary>
+<summary><b>🌐 Web: peta pencarian, detail petak, gambar petak, hasil Cek Lokasi</b></summary>
 <br>
 
 **W2 · Peta pencarian (desktop)**
@@ -206,8 +206,8 @@ Arah visual: **tenang dan tepercaya seperti aplikasi peta**, bukan ramai seperti
 **W9 · Gambar petak (langkah 2)**
 <img src="desain/web/w09-gambar-petak.png" alt="Gambar petak" width="100%">
 
-**W10 · Hasil Cek Kebun**
-<img src="desain/web/w10-hasil-cek-kebun.png" alt="Hasil Cek Kebun" width="100%">
+**W10 · Hasil Cek Lokasi**
+<img src="desain/web/w10-hasil-cek-kebun.png" alt="Hasil Cek Lokasi" width="100%">
 
 **W2 · Peta pencarian (mobile browser)**
 <br>
@@ -238,7 +238,7 @@ Desain interaktif versi lengkap: [`desain/desain-web.html`](desain/desain-web.ht
 | Modul | 🚀 MVP (bulan 1–3) | 📈 Tahap 2 (bulan 4–6) | 🏢 Tahap 3 (bulan 7–12) |
 | --- | --- | --- | --- |
 | **Petak** | Gambar di peta, hitung luas, impor KML | Rekam GPS keliling (app), indikator akurasi | Cocokkan dengan bidang Bhumi |
-| **Cek Kebun** | Kawasan hutan, PIPPIB, titik api, label, PDF | Deforestasi setelah 2020 (Whisp) | Pemantauan berkala, notifikasi perubahan |
+| **Cek Lokasi** | Kawasan hutan, PIPPIB, titik api, label, PDF | Deforestasi setelah 2020 (Whisp) | Pemantauan berkala, notifikasi perubahan |
 | **Pasar Petak** | Iklan, peta pencarian, link berbagi | Filter umur tanam & jarak pabrik | Alert WhatsApp, kalkulator balik modal |
 | **Kepercayaan** | Label "digambar penjual", laporkan iklan | Foto terkunci lokasi, deteksi tumpang tindih | Verifikasi KTP, agen terverifikasi |
 | **Pembayaran** | Midtrans/Xendit untuk laporan | Paket langganan | Faktur & API B2B |
@@ -246,7 +246,7 @@ Desain interaktif versi lengkap: [`desain/desain-web.html`](desain/desain-web.ht
 **Urutan kerja MVP (±12 minggu, satu developer):**
 
 - [x] **Minggu 1–2:** tes akses Kemenhut & FIRMS, skema PostGIS, auth OTP *(OTP baru ke log)*
-- [x] **Minggu 3–5:** gambar petak di web ([/cek](https://trymersianto.id/cek)), validasi, hitung luas, job Cek Kebun & aturan label
+- [x] **Minggu 3–5:** gambar petak di web ([/cek](https://trymersianto.id/cek)), validasi, hitung luas, job Cek Lokasi & aturan label
 - [x] **Minggu 6–8:** iklan + foto ([/akun](https://trymersianto.id/akun)), peta pencarian ([/cari](https://trymersianto.id/cari)), halaman berbagi dengan pratinjau WhatsApp, PDF laporan
 - [x] **Minggu 9–10 (sebagian):** panel moderasi (`/admin`), laporan iklan, deteksi petak tumpang tindih, blokir akun
 - [ ] **Minggu 9–10 (sisa):** pembayaran Midtrans/Xendit *(menunggu akun merchant)*, OTP WhatsApp sungguhan *(menunggu pilihan penyedia)*
@@ -263,7 +263,7 @@ Iklan **gratis** supaya peta cepat terisi. Pendapatan datang dari laporan risiko
 | Produk | Pembayar | Harga awal *(hipotesis)* |
 | --- | --- | --- |
 | Iklan dasar | Penjual | **Gratis**, maks 3 iklan aktif |
-| Laporan Cek Kebun | Penjual / pembeli | **Rp149.000** (≤ 25 ha) · **Rp299.000** (> 25 ha) |
+| Laporan Cek Lokasi | Penjual / pembeli | **Rp149.000** (≤ 25 ha) · **Rp299.000** (> 25 ha) |
 | Iklan unggulan 30 hari | Penjual / agen | **Rp99.000** |
 | Paket agen bulanan | Agen | **Rp299.000**: 20 iklan, 5 laporan, profil terverifikasi |
 | Akses B2B / API | Bank, notaris, pabrik, koperasi | Negosiasi (tahap 3) |
@@ -288,7 +288,7 @@ docker compose run --rm app php artisan petak:role 0812xxxx admin   # beri akses
 docker compose run --rm app php artisan test             # 42 tes, memakai database petak_test
 ```
 
-Web berjalan di `http://localhost:8210`: keterangan `/`, Cek Kebun `/cek`, cari lahan `/cari`, iklan `/petak/{slug}` (link pendek `/p/{kode}`), petak & iklan saya `/akun`, moderasi `/admin`. API di `http://localhost:8210/api/v1`.
+Web berjalan di `http://localhost:8210`: keterangan `/`, Cek Lokasi `/cek`, cari lahan `/cari`, iklan `/petak/{slug}` (link pendek `/p/{kode}`), petak & iklan saya `/akun`, moderasi `/admin`. API di `http://localhost:8210/api/v1`.
 Service `scheduler` menjalankan `listings:expire` (harian) dan `firms:import` (bulanan).
 Web login lewat sesi cookie Sanctum; app memakai token Bearer. Di lingkungan lokal, kode OTP ikut dibalas sebagai `debug_code`.
 
@@ -298,7 +298,7 @@ curl -s -H "$H" -X POST $A/auth/otp -d phone=081234567890            # → debug
 curl -s -H "$H" -X POST $A/auth/verify -d phone=081234567890 -d code=XXXXXX   # → token
 curl -s -H "$H" -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
   -X POST $A/parcels -d '{"source":"drawn","geometry":{"type":"Polygon","coordinates":[[[101.44,0.48],[101.448,0.48],[101.448,0.474],[101.44,0.474],[101.44,0.48]]]}}'
-curl -s -H "$H" -H "Authorization: Bearer $TOKEN" -X POST $A/parcels/$PARCEL_ID/checks   # antrekan Cek Kebun
+curl -s -H "$H" -H "Authorization: Bearer $TOKEN" -X POST $A/parcels/$PARCEL_ID/checks   # antrekan Cek Lokasi
 curl -s -H "$H" -H "Authorization: Bearer $TOKEN" $A/checks/$CHECK_ID                     # label + temuan
 ```
 
@@ -306,7 +306,7 @@ curl -s -H "$H" -H "Authorization: Bearer $TOKEN" $A/checks/$CHECK_ID           
 | --- | --- |
 | `POST /auth/otp`, `POST /auth/verify`, `GET /me`, `POST /auth/logout` | Login nomor HP + OTP |
 | `GET/POST /parcels`, `GET/DELETE /parcels/{id}` | Petak: validasi geometri, luas, keliling (PostGIS) |
-| `POST /parcels/{id}/checks` | Antrekan Cek Kebun (worker `checks`) |
+| `POST /parcels/{id}/checks` | Antrekan Cek Lokasi (worker `checks`) |
 | `GET /checks/{id}` | Status, label, kalimat utama, temuan per lapisan, versi data |
 | `GET /checks/{id}/pdf` | PDF laporan (peta satelit + kawasan hutan + titik api, tabel temuan, versi data) |
 | `GET /geocode?q=` | **Publik.** Cari perumahan, desa, jalan di wilayah cakupan (Photon/OpenStreetMap, cache 7 hari) |
@@ -332,7 +332,7 @@ OTP lewat WhatsApp: isi `OTP_DRIVER=fonnte` dan `FONNTE_TOKEN` di `backend/.env`
 petak/
 ├── README.md                          ← kamu di sini
 ├── compose.yaml                       ← app, worker, PostGIS, Redis
-├── backend/                           ← Laravel 13 API (Cek Kebun, petak, login OTP)
+├── backend/                           ← Laravel 13 API (Cek Lokasi, petak, login OTP)
 │   ├── app/Services/CekKebun/         ← pembaca piksel, aturan label, klien Kemenhut
 │   ├── config/petak.php               ← ambang label, layer, wilayah layanan
 │   └── tests/                         ← unit + feature (PostGIS sungguhan)
@@ -359,7 +359,7 @@ petak/
 | 2 | [**Halaman Web**](docs/02-halaman-web.md) | Token desain, komponen inti, peta situs, spesifikasi tiap halaman publik/akun/admin, SEO |
 | 3 | [**Layar Android & iOS**](docs/03-layar-android-ios.md) | Navigasi, perbedaan platform, rekam GPS keliling, kamera berlokasi, izin, offline, push |
 | 4 | [**Spesifikasi Produksi**](docs/04-spesifikasi-produksi.md) | RBAC, status & transisi, DDL PostgreSQL, kontrak API, deployment, backup, keamanan (OWASP), SLO, pengujian, checklist rilis |
-| 5 | [**Metodologi Cek Kebun**](docs/05-metodologi-cek-kebun.md) | Alamat layanan Kemenhut terbaru, cara irisan dihitung dari gambar peta, aturan label 2026.1, hasil uji |
+| 5 | [**Metodologi Cek Lokasi**](docs/05-metodologi-cek-kebun.md) | Alamat layanan Kemenhut terbaru, cara irisan dihitung dari gambar peta, aturan label 2026.1, hasil uji |
 
 ---
 

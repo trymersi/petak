@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="csrf-token" content="{{ csrf_token() }}">
-<title>Cek Kebun · Petak</title>
+<title>Cek Lokasi · Petak</title>
 <meta name="theme-color" content="#1F6B4A">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -160,11 +160,11 @@
 
 <header class="top">
   <a class="back" href="/"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg> Beranda</a>
-  <h1>Cek Kebun</h1>
+  <h1>Cek Lokasi</h1>
   <span class="spacer"></span>
   <nav class="stepper" aria-label="Langkah">
     <span class="s on" id="st1"><span class="dot">1</span>Gambar batas</span><span class="ln"></span>
-    <span class="s" id="st2"><span class="dot">2</span>Hasil Cek Kebun</span>
+    <span class="s" id="st2"><span class="dot">2</span>Hasil Cek Lokasi</span>
   </nav>
   <span class="who" id="who"></span>
 </header>
@@ -176,7 +176,7 @@
     <div class="methods">
       <button class="method active" type="button" id="m-tap">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1F6B4A" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M5 7 16 4l4 10-9 6-6-5z"/><circle cx="5" cy="7" r="1.6" fill="#fff"/><circle cx="16" cy="4" r="1.6" fill="#fff"/><circle cx="20" cy="14" r="1.6" fill="#fff"/></svg>
-        <div><b>Ketuk titik sudut di peta</b><span>Klik setiap sudut kebun atau kapling, klik titik pertama untuk menutup. Geser titik untuk merapikan.</span></div>
+        <div><b>Ketuk titik sudut di peta</b><span>Klik setiap sudut lokasi, klik titik pertama untuk menutup. Geser titik untuk merapikan.</span></div>
       </button>
       <button class="method" type="button" id="m-file">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 16V4m0 0-5 5m5-5 5 5M4 20h16"/></svg>
@@ -206,14 +206,14 @@
 
     <div class="field">
       <label for="pname">Nama petak <span style="color:var(--muted);font-weight:400">(opsional)</span></label>
-      <input type="text" id="pname" maxlength="120" placeholder="mis. Kebun Pak Rahman blok 2">
+      <input type="text" id="pname" maxlength="120" placeholder="mis. Lahan Pak Rahman blok 2">
     </div>
 
     <div class="err" id="draw-err" hidden></div>
     <div class="grow"></div>
     <div class="actions">
       <a class="btn btn-secondary" href="/">Batal</a>
-      <button class="btn btn-primary" id="go" disabled>Cek risiko kebun ini</button>
+      <button class="btn btn-primary" id="go" disabled>Cek risiko lokasi ini</button>
     </div>
   </aside>
 
@@ -223,12 +223,12 @@
       <input type="text" id="q" placeholder="Nama perumahan, desa, atau koordinat" aria-label="Cari nama tempat atau koordinat">
       <button class="btn btn-secondary btn-sm" style="height:40px;border:0;box-shadow:0 2px 8px rgba(0,0,0,.18)">Ke sana</button>
     </form>
-    <div class="hint" id="hint">Klik sudut-sudut kebun atau kapling di peta</div>
+    <div class="hint" id="hint">Klik sudut-sudut lokasi di peta</div>
     <div class="layers" aria-label="Lapisan peta">
       <b>Lapisan peta</b>
       <label><input type="checkbox" data-layer="kawasan"> <span class="sw" style="background:#AD3FFF;opacity:.6"></span> Kawasan hutan</label>
       <label><input type="checkbox" data-layer="pippib"> <span class="sw" style="background:#FF7F7F"></span> PIPPIB</label>
-      <label title="Lebih tajam untuk perumahan/kota. Di area kebun bisa kosong saat zoom sangat dekat."><input type="checkbox" id="sharp"> Citra lebih tajam (kota)</label>
+      <label title="Lebih tajam untuk perumahan/kota. Di luar kota bisa kosong saat zoom sangat dekat."><input type="checkbox" id="sharp"> Citra lebih tajam (kota)</label>
     </div>
     <div class="map-actions">
       <button class="btn btn-danger btn-sm" id="clear" type="button">Hapus semua</button>
@@ -240,7 +240,7 @@
 <main class="result" id="view-result" hidden>
   <div class="wrap">
     <div class="r-head">
-      <div><small id="r-meta">Hasil Cek Kebun</small><h2 id="r-title">Petak</h2></div>
+      <div><small id="r-meta">Hasil Cek Lokasi</small><h2 id="r-title">Petak</h2></div>
       <div style="display:flex;gap:10px">
         <button class="btn btn-secondary" id="r-share" type="button">
           <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="3.5" r="2"/><circle cx="4" cy="8" r="2"/><circle cx="12" cy="12.5" r="2"/><path d="m5.8 7 4.4-2.5M5.8 9l4.4 2.5"/></svg> Salin link

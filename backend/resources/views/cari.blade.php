@@ -1,7 +1,7 @@
 @extends('layouts.app', ['map' => true])
-@section('title', 'Cari kebun & lahan di peta')
+@section('title', 'Cari lahan & kapling di peta')
 @push('meta')
-<meta name="description" content="Cari kebun sawit, karet, dan lahan di Riau dengan batas petak yang jelas dan label risiko kawasan hutan.">
+<meta name="description" content="Cari lahan, kebun, dan kapling di Riau dengan batas petak yang jelas dan label risiko kawasan hutan.">
 @endpush
 
 @section('style')
