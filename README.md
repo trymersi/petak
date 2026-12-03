@@ -1,0 +1,318 @@
+<div align="center">
+
+# 🌴 Petak
+
+**Pasar kebun & lahan berbasis petak, dengan cek risiko otomatis.**
+
+Setiap iklan tampil sebagai petak bergaris batas di peta satelit, lengkap dengan
+label risiko 🟢 🟡 🔴: kawasan hutan, moratorium, deforestasi, dan titik api.
+
+![Status](https://img.shields.io/badge/status-perancangan-orange)
+![Wilayah](https://img.shields.io/badge/MVP-Riau-1F6B4A)
+![Backend](https://img.shields.io/badge/Laravel_11-PostGIS-FF2D20?logo=laravel&logoColor=white)
+![App](https://img.shields.io/badge/Flutter-Android_%7C_iOS-02569B?logo=flutter&logoColor=white)
+
+<img src="desain/web/w01-beranda.png" alt="Beranda Petak" width="820">
+
+</div>
+
+---
+
+## 📑 Daftar isi
+
+- [Kenapa Petak?](#-kenapa-petak)
+- [Dua modul, satu data poligon](#-dua-modul-satu-data-poligon)
+- [Cara kerja](#-cara-kerja)
+- [Aturan label risiko](#-aturan-label-risiko)
+- [Arsitektur & teknologi](#️-arsitektur--teknologi)
+- [Galeri desain](#-galeri-desain)
+- [Roadmap](#️-roadmap)
+- [Model bisnis](#-model-bisnis)
+- [Struktur repo](#-struktur-repo)
+- [Dokumen lengkap](#-dokumen-lengkap)
+- [Pertanyaan terbuka](#-pertanyaan-terbuka)
+
+---
+
+## 🤔 Kenapa Petak?
+
+> Pembeli kebun sering membeli tanpa tahu apakah lahannya masuk **kawasan hutan**,
+> **tumpang tindih** dengan klaim lain, atau **terdeforestasi** setelah 2020.
+
+- Satgas PKH telah menguasai kembali **4,09 juta ha** kebun sawit di kawasan hutan, termasuk kebun masyarakat.
+- Iklan di OLX, Rumah123, dan grup Facebook hanya berisi **titik lokasi, teks, dan foto**, tanpa batas lahan.
+- Data bidang tanah di Indonesia tidak terbuka, jadi **kumpulan poligon dari pengguna** menjadi aset data yang sulit ditiru.
+
+**Posisi:** satu-satunya pasar lahan di Indonesia yang berbasis poligon dan cek risiko. Semuanya berjalan online tanpa tim lapangan.
+
+---
+
+## 🧩 Dua modul, satu data poligon
+
+<table>
+<tr>
+<td width="50%" valign="top">
+
+### 🗺️ Pasar Petak
+Iklan lahan berbentuk **petak di peta**, dengan filter khusus kebun:
+kabupaten, luas, harga per ha, umur tanam, dan label risiko.
+Kontak penjual lewat tombol **WhatsApp**.
+
+</td>
+<td width="50%" valign="top">
+
+### 🔍 Cek Kebun
+**Laporan risiko per petak** dalam PDF: kawasan hutan, PIPPIB,
+deforestasi setelah 2020, dan titik api. Hasilnya diberi label
+**merah / kuning / hijau**.
+
+</td>
+</tr>
+</table>
+
+**Tahap lanjut:** *Nota Sawit* (transparansi timbangan TBS) dan data ketertelusuran **EUDR** di atas poligon yang sama.
+
+---
+
+## ⚙️ Cara kerja
+
+### Peran pengguna
+
+| Peran | Kebutuhan utama | Yang dibayar |
+| --- | --- | --- |
+| 🧑‍🌾 **Penjual** (pemilik kebun) | Iklan cepat laku, terlihat tepercaya | Laporan Cek Kebun, iklan unggulan |
+| 🤝 **Agen/calo** | Banyak iklan, gampang dibagikan ke WA/FB | Paket agen bulanan |
+| 🔎 **Pembeli** | Cari lahan aman, bandingkan harga | Laporan untuk petak di luar iklan |
+| 🛡️ **Admin** | Moderasi, tangani laporan penipuan | — |
+
+### Alur penjual
+
+```mermaid
+flowchart LR
+    A[📱 Daftar<br/>OTP WhatsApp] --> B[✏️ Gambar petak<br/>peta · GPS · KML]
+    B --> C[⏳ Cek Kebun<br/>otomatis 1–3 menit]
+    C --> D[📝 Isi data kebun,<br/>harga, surat, foto]
+    D --> E[🏷️ Tinjau label<br/>& terbitkan]
+    E --> F[🔗 Bagikan ke<br/>WA · FB · Threads]
+```
+
+### Alur pembeli
+
+```mermaid
+flowchart LR
+    A[🗺️ Buka peta<br/>& saring] --> B[👆 Klik petak<br/>lihat detail & risiko]
+    B --> C[📄 Unduh laporan<br/>PDF]
+    C --> D[💬 Hubungi penjual<br/>via WhatsApp]
+```
+
+> **Cek mandiri:** pembeli atau notaris juga bisa menggambar petak yang ditawarkan di luar platform, lalu membeli laporan Cek Kebun-nya.
+
+> [!NOTE]
+> **Sengaja tidak dibuat:** escrow, perantara transaksi, dan chat internal.
+> Platform tetap berstatus **pengiklan, bukan broker**.
+
+---
+
+## 🚦 Aturan label risiko
+
+Setiap petak diperiksa terhadap empat lapisan data, lalu diberi satu label.
+
+| Label | Arti | Syarat |
+| --- | --- | --- |
+| 🔴 **Risiko tinggi** | Hampir pasti bermasalah | Irisan dengan kawasan hutan > 5% luas petak, **atau** masuk PIPPIB, **atau** Whisp memberi risiko tinggi |
+| 🟡 **Perlu dicek** | Ada indikasi, cek lebih lanjut | Irisan 0–5%, **atau** jarak ke batas kawasan < 500 m, **atau** ada titik api di dalam petak, **atau** ada lapisan yang gagal diperiksa |
+| 🟢 **Risiko rendah** | Tidak ada temuan | Tidak memenuhi satu pun syarat di atas |
+| ⚪ **Belum dicek** | — | Cek Kebun belum dijalankan |
+
+**Sumber data:**
+
+| Lapisan | Sumber | Tahap |
+| --- | --- | --- |
+| Kawasan hutan (1:250.000) | Geoportal Kemenhut (SIGAP) | MVP |
+| PIPPIB (hutan primer & gambut) | Geoportal Kemenhut | MVP |
+| Titik api, 5 tahun terakhir | NASA FIRMS | MVP |
+| Deforestasi setelah 2020 | FAO Whisp (JRC GFC2020, Hansen) | Tahap 2 |
+| Bidang tanah | Bhumi ATR/BPN (hanya ditautkan) | MVP |
+
+> [!WARNING]
+> Label bersifat **indikatif, bukan pendapat hukum**. Data berskala 1:250.000, jadi
+> batas bisa meleset ratusan meter. Pembeli tetap wajib mengecek ke BPN dan dinas kehutanan.
+> Ambang 5% dan 500 m masih perlu dikalibrasi dengan kasus nyata.
+
+---
+
+## 🏗️ Arsitektur & teknologi
+
+Satu **monolit Laravel + PostGIS**, karena dikerjakan satu orang. Pemeriksaan risiko yang lambat berjalan di **antrean**, jadi halaman tidak perlu menunggu.
+
+```mermaid
+flowchart LR
+    W[🌐 Web<br/>MapLibre GL] --> API
+    M[📱 App Flutter<br/>Android · iOS] --> API
+    API[⚙️ Laravel API<br/>Sanctum] --> DB[(🐘 PostgreSQL<br/>+ PostGIS)]
+    API --> Q[📬 Horizon<br/>antrean]
+    Q --> EXT[🛰️ Kemenhut · FIRMS<br/>· Whisp]
+    Q --> PDF[📄 Chromium<br/>PDF & preview]
+    Q --> DB
+```
+
+| Lapisan | Pilihan |
+| --- | --- |
+| Backend | Laravel 11, Horizon, Sanctum, PHP 8.3 |
+| Database | PostgreSQL 16 + PostGIS 3.4 (SRID 4326, ID ULID) |
+| Peta web | MapLibre GL + Terra Draw |
+| App | Flutter 3.x, Riverpod, `maplibre_gl`, drift (SQLite) |
+| PDF & preview | Browsershot / Chromium headless |
+| Infrastruktur | Docker Compose: nginx, app, worker, scheduler, redis, postgres, renderer |
+| Pihak ketiga | Midtrans/Xendit, OTP WhatsApp, FCM, Sentry, S3-compatible, Cloudflare |
+| CI/CD | GitHub Actions → staging otomatis; tag `vX.Y.Z` → produksi; Fastlane untuk app |
+
+Rincian skema database, kontrak API, keamanan, dan observability ada di [Spesifikasi Produksi](docs/04-spesifikasi-produksi.md).
+
+---
+
+## 🎨 Galeri desain
+
+Arah visual: **tenang dan tepercaya seperti aplikasi peta**, bukan ramai seperti marketplace.
+
+| Token | Nilai |
+| --- | --- |
+| Primer | ![#1F6B4A](https://img.shields.io/badge/-%231F6B4A-1F6B4A) hijau daun tua |
+| Label | ![](https://img.shields.io/badge/-Risiko_rendah-16A34A) ![](https://img.shields.io/badge/-Perlu_dicek-CA8A04) ![](https://img.shields.io/badge/-Risiko_tinggi-DC2626) ![](https://img.shields.io/badge/-Belum_dicek-6B7280) |
+| Font | Inter (web), font sistem (app); angka tabular untuk harga & luas |
+| Spasi & sudut | Kelipatan 4 px · kartu 8 px · chip 999 px |
+
+<details open>
+<summary><b>🧱 Sistem desain & komponen inti</b></summary>
+<br>
+<img src="desain/web/sistem-desain.png" alt="Sistem desain" width="100%">
+</details>
+
+<details>
+<summary><b>🌐 Web: peta pencarian, detail petak, gambar petak, hasil Cek Kebun</b></summary>
+<br>
+
+**W2 · Peta pencarian (desktop)**
+<img src="desain/web/w02-cari-desktop.png" alt="Peta pencarian desktop" width="100%">
+
+**W3 · Detail petak**
+<img src="desain/web/w03-detail-petak.png" alt="Detail petak" width="100%">
+
+**W9 · Gambar petak (langkah 2)**
+<img src="desain/web/w09-gambar-petak.png" alt="Gambar petak" width="100%">
+
+**W10 · Hasil Cek Kebun**
+<img src="desain/web/w10-hasil-cek-kebun.png" alt="Hasil Cek Kebun" width="100%">
+
+**W2 · Peta pencarian (mobile browser)**
+<br>
+<img src="desain/web/w02-cari-mobile.png" alt="Peta pencarian mobile" width="320">
+
+</details>
+
+<details>
+<summary><b>📱 Android & iOS</b></summary>
+<br>
+
+| Onboarding | Cari | Detail petak |
+| :---: | :---: | :---: |
+| <img src="desain/mobile/m02-onboarding.png" width="230"> | <img src="desain/mobile/m04-cari.png" width="230"> | <img src="desain/mobile/m06-detail-petak.png" width="230"> |
+| **Pilih cara membuat petak** | **Rekam GPS: persiapan** | **Rekam GPS: berjalan** |
+| <img src="desain/mobile/m07-pilih-cara.png" width="230"> | <img src="desain/mobile/m08-rekam-persiapan.png" width="230"> | <img src="desain/mobile/m08-rekam-berjalan.png" width="230"> |
+| **Tinjau hasil rekaman** | **Kamera berlokasi** | **Petak Saya** |
+| <img src="desain/mobile/m08a-tinjau-rekaman.png" width="230"> | <img src="desain/mobile/m11-kamera.png" width="230"> | <img src="desain/mobile/m12-petak-saya.png" width="230"> |
+
+</details>
+
+Desain interaktif versi lengkap: [`desain/desain-web.html`](desain/desain-web.html) dan [`desain/desain-mobile.html`](desain/desain-mobile.html). Unduh, lalu buka di browser.
+
+---
+
+## 🛣️ Roadmap
+
+| Modul | 🚀 MVP (bulan 1–3) | 📈 Tahap 2 (bulan 4–6) | 🏢 Tahap 3 (bulan 7–12) |
+| --- | --- | --- | --- |
+| **Petak** | Gambar di peta, hitung luas, impor KML | Rekam GPS keliling (app), indikator akurasi | Cocokkan dengan bidang Bhumi |
+| **Cek Kebun** | Kawasan hutan, PIPPIB, titik api, label, PDF | Deforestasi setelah 2020 (Whisp) | Pemantauan berkala, notifikasi perubahan |
+| **Pasar Petak** | Iklan, peta pencarian, link berbagi | Filter umur tanam & jarak pabrik | Alert WhatsApp, kalkulator balik modal |
+| **Kepercayaan** | Label "digambar penjual", laporkan iklan | Foto terkunci lokasi, deteksi tumpang tindih | Verifikasi KTP, agen terverifikasi |
+| **Pembayaran** | Midtrans/Xendit untuk laporan | Paket langganan | Faktur & API B2B |
+
+**Urutan kerja MVP (±12 minggu, satu developer):**
+
+- [ ] **Minggu 1–2:** tes akses Kemenhut & FIRMS, skema PostGIS, auth OTP
+- [ ] **Minggu 3–5:** gambar petak, validasi, hitung luas, job Cek Kebun & aturan label
+- [ ] **Minggu 6–8:** iklan, peta pencarian, halaman berbagi, PDF laporan
+- [ ] **Minggu 9–10:** pembayaran, panel admin, moderasi
+- [ ] **Minggu 11–12:** uji ke penjual kebun di Threads & grup FB Riau
+
+🎯 **Target:** 100 iklan petak di Riau dan 30 laporan berbayar dalam 3 bulan setelah rilis MVP.
+
+---
+
+## 💰 Model bisnis
+
+Iklan **gratis** supaya peta cepat terisi. Pendapatan datang dari laporan risiko dan visibilitas iklan.
+
+| Produk | Pembayar | Harga awal *(hipotesis)* |
+| --- | --- | --- |
+| Iklan dasar | Penjual | **Gratis**, maks 3 iklan aktif |
+| Laporan Cek Kebun | Penjual / pembeli | **Rp149.000** (≤ 25 ha) · **Rp299.000** (> 25 ha) |
+| Iklan unggulan 30 hari | Penjual / agen | **Rp99.000** |
+| Paket agen bulanan | Agen | **Rp299.000**: 20 iklan, 5 laporan, profil terverifikasi |
+| Akses B2B / API | Bank, notaris, pabrik, koperasi | Negosiasi (tahap 3) |
+
+> 💡 **Kenapa penjual mau bayar laporan?** Iklan berlabel hijau dengan laporan terbuka memberi pembeli alasan untuk percaya, dan untuk menawar lebih tinggi.
+
+---
+
+## 📁 Struktur repo
+
+```
+petak-tanah/
+├── README.md                          ← kamu di sini
+├── docs/
+│   ├── 01-ringkasan-arsitektur.md     ← produk, alur, arsitektur, model data, bisnis
+│   ├── 02-halaman-web.md              ← sistem desain + spesifikasi W1–W23 & admin A1–A12
+│   ├── 03-layar-android-ios.md        ← spesifikasi layar M1–M19, izin, offline, syarat toko
+│   └── 04-spesifikasi-produksi.md     ← hak akses, skema SQL, API, infra, keamanan, checklist
+└── desain/
+    ├── desain-web.html                ← mockup web interaktif
+    ├── desain-mobile.html             ← mockup Android/iOS interaktif
+    ├── web/                           ← screenshot desain web (PNG)
+    └── mobile/                        ← screenshot desain app (PNG)
+```
+
+---
+
+## 📚 Dokumen lengkap
+
+| # | Dokumen | Isi |
+| :---: | --- | --- |
+| 1 | [**Ringkasan & Arsitektur**](docs/01-ringkasan-arsitektur.md) | Masalah, produk, peran, alur, arsitektur, model data, pipeline cek risiko, endpoint API, hukum, bisnis, roadmap, risiko |
+| 2 | [**Halaman Web**](docs/02-halaman-web.md) | Token desain, komponen inti, peta situs, spesifikasi tiap halaman publik/akun/admin, SEO |
+| 3 | [**Layar Android & iOS**](docs/03-layar-android-ios.md) | Navigasi, perbedaan platform, rekam GPS keliling, kamera berlokasi, izin, offline, push |
+| 4 | [**Spesifikasi Produksi**](docs/04-spesifikasi-produksi.md) | RBAC, status & transisi, DDL PostgreSQL, kontrak API, deployment, backup, keamanan (OWASP), SLO, pengujian, checklist rilis |
+
+---
+
+## ❓ Pertanyaan terbuka
+
+Harus terjawab sebelum mulai membangun:
+
+- [ ] Apakah layanan Kemenhut bisa di-query dari server di Indonesia? *(tidak merespons saat dites 3 Des 2026)*
+- [ ] Berapa biaya Google Earth Engine untuk pemakaian komersial skala kecil?
+- [ ] Apakah 10 penjual kebun di Threads/FB mau menggambar petaknya kalau dibantu?
+- [ ] Berapa harga laporan yang mau dibayar pembeli? (uji Rp99rb vs Rp149rb vs Rp299rb)
+- [ ] Apakah sudah ada pesaing lokal yang memakai poligon?
+- [ ] Apakah model iklan tanpa komisi bebas dari kewajiban izin perantara properti?
+
+---
+
+<div align="center">
+
+**Petak** adalah nama kerja · Dirancang Desember 2026 oleh **Try Mersianto**
+
+<sub>Semua label risiko bersifat indikatif dan bukan dokumen hukum.</sub>
+
+</div>
