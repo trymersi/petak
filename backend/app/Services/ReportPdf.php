@@ -19,7 +19,7 @@ class ReportPdf
         $geom = json_decode(DB::scalar('SELECT ST_AsGeoJSON(geom_snapshot, 7) FROM risk_checks WHERE id = ?', [$check->id]), true);
         $hotspots = array_map(fn ($h) => [$h[0], $h[1]], CheckController::hotspots($check));
 
-        $img = $this->map->render($geom['coordinates'], $check->label, 1400, 800, withKawasan: true, points: $hotspots);
+        $img = $this->map->render($geom['coordinates'], $check->label, 1400, 600, withKawasan: true, points: $hotspots);
         ob_start();
         imagejpeg($img, null, 85);
         $mapData = 'data:image/jpeg;base64,'.base64_encode(ob_get_clean());

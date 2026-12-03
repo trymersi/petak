@@ -36,10 +36,17 @@ class StaticMap
         if ($withKawasan) {
             try {
                 $over = $this->kemenhut->image('Peta_Interaktif_2026/KWSHUTAN_AR_250K', $bbox, $w, $h, [
-                    'layerDefs' => json_encode(['0' => 'FUNGSIKWS NOT IN (100700,500100,500300)']),
+                    'layerDefs' => '{"0":"FUNGSIKWS NOT IN (100700,500100,500300)"}',
                 ]);
-                imagefilter($over, IMG_FILTER_COLORIZE, 0, 0, 0, 60); // ±50% transparan
-                imagecopy($img, $over, 0, 0, 0, 0, $w, $h);
+                // Tempel ±45% transparan; piksel kosong dilewati (imagefilter alpha tidak bisa diandalkan).
+                for ($y = 0; $y < $h; $y++) {
+                    for ($x = 0; $x < $w; $x++) {
+                        $c = imagecolorat($over, $x, $y);
+                        if ((($c >> 24) & 0x7F) < 100) {
+                            imagesetpixel($img, $x, $y, ($c & 0xFFFFFF) | (70 << 24));
+                        }
+                    }
+                }
             } catch (Throwable) {
                 // lapisan tidak tersedia: peta tetap dibuat tanpa kawasan
             }

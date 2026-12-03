@@ -271,8 +271,9 @@
       <div class="card pad">
         <h3 style="padding:0;font-size:17px">Langkah berikutnya</h3>
         <div class="stack">
-          <button class="btn btn-secondary" type="button" disabled title="Segera hadir">Buat iklan dari petak ini · segera</button>
-          <a class="btn btn-primary" href="/cek">Cek petak lain</a>
+          <a class="btn btn-primary" id="r-listing" href="/akun">Buat iklan dari petak ini</a>
+          <a class="btn btn-secondary" id="r-pdf" href="#" hidden>Unduh laporan PDF</a>
+          <a class="btn btn-ghost" href="/cek">Cek petak lain</a>
         </div>
       </div>
     </div>

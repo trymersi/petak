@@ -247,8 +247,9 @@ Desain interaktif versi lengkap: [`desain/desain-web.html`](desain/desain-web.ht
 
 - [x] **Minggu 1–2:** tes akses Kemenhut & FIRMS, skema PostGIS, auth OTP *(OTP baru ke log)*
 - [x] **Minggu 3–5:** gambar petak di web ([/cek](https://trymersianto.id/cek)), validasi, hitung luas, job Cek Kebun & aturan label
-- [ ] **Minggu 6–8:** iklan, peta pencarian, halaman berbagi, PDF laporan
-- [ ] **Minggu 9–10:** pembayaran, panel admin, moderasi
+- [x] **Minggu 6–8:** iklan + foto ([/akun](https://trymersianto.id/akun)), peta pencarian ([/cari](https://trymersianto.id/cari)), halaman berbagi dengan pratinjau WhatsApp, PDF laporan
+- [x] **Minggu 9–10 (sebagian):** panel moderasi (`/admin`), laporan iklan, deteksi petak tumpang tindih, blokir akun
+- [ ] **Minggu 9–10 (sisa):** pembayaran Midtrans/Xendit *(menunggu akun merchant)*, OTP WhatsApp sungguhan *(menunggu pilihan penyedia)*
 - [ ] **Minggu 11–12:** uji ke penjual kebun di Threads & grup FB Riau
 
 🎯 **Target:** 100 iklan petak di Riau dan 30 laporan berbayar dalam 3 bulan setelah rilis MVP.
@@ -281,11 +282,14 @@ docker compose up -d --build
 docker compose run --rm app composer install
 docker compose run --rm app php artisan key:generate
 docker compose run --rm app php artisan migrate
+docker compose run --rm app php artisan storage:link     # foto iklan & gambar pratinjau
 docker compose run --rm app php artisan firms:import     # titik api 5 tahun terakhir (±1 menit)
-docker compose run --rm app php artisan test             # 20 tes, memakai database petak_test
+docker compose run --rm app php artisan petak:role 0812xxxx admin   # beri akses /admin
+docker compose run --rm app php artisan test             # 38 tes, memakai database petak_test
 ```
 
-Web berjalan di `http://localhost:8210` (halaman keterangan `/`, Cek Kebun `/cek`), API di `http://localhost:8210/api/v1`.
+Web berjalan di `http://localhost:8210`: keterangan `/`, Cek Kebun `/cek`, cari lahan `/cari`, iklan `/petak/{slug}` (link pendek `/p/{kode}`), petak & iklan saya `/akun`, moderasi `/admin`. API di `http://localhost:8210/api/v1`.
+Service `scheduler` menjalankan `listings:expire` (harian) dan `firms:import` (bulanan).
 Web login lewat sesi cookie Sanctum; app memakai token Bearer. Di lingkungan lokal, kode OTP ikut dibalas sebagai `debug_code`.
 
 ```bash
@@ -304,9 +308,18 @@ curl -s -H "$H" -H "Authorization: Bearer $TOKEN" $A/checks/$CHECK_ID           
 | `GET/POST /parcels`, `GET/DELETE /parcels/{id}` | Petak: validasi geometri, luas, keliling (PostGIS) |
 | `POST /parcels/{id}/checks` | Antrekan Cek Kebun (worker `checks`) |
 | `GET /checks/{id}` | Status, label, kalimat utama, temuan per lapisan, versi data |
+| `GET /checks/{id}/pdf` | PDF laporan (peta satelit + kawasan hutan + titik api, tabel temuan, versi data) |
+| `GET /map/listings?bbox=&zoom=&land_use=&label=&min_ha=&max_ha=&max_price_ha=&doc_type=` | **Publik.** GeoJSON iklan tayang, geometri disederhanakan per zoom |
+| `GET /listings/{slug}` | **Publik** untuk iklan tayang/terjual; draf hanya untuk pemilik |
+| `GET /me/listings`, `POST /listings`, `PATCH/DELETE /listings/{id}` | Iklan dari petak sendiri; harga/ha dihitung server |
+| `POST /listings/{id}/publish`, `POST /listings/{id}/sold` | Terbitkan (akun < 30 hari atau tumpang tindih > 20% → ditinjau), tandai terjual |
+| `POST/DELETE /listings/{id}/photos[/{photo}]` | Foto JPG/PNG maks 10, di-encode ulang, GPS EXIF dicek di dalam petak |
+| `POST /listings/{id}/contact`, `POST /listings/{id}/report` | Nomor WA penjual (wajib masuk, dihitung), laporkan iklan |
+| `GET /admin/queue`, `POST /admin/...` | Moderator: setujui/turunkan iklan, tutup laporan, tumpang tindih; admin: blokir akun |
 
-**Belum dikerjakan:** pengirim OTP WhatsApp sungguhan (sekarang hanya ke log), pembayaran sebelum cek, PDF laporan,
-iklan/peta pencarian, dan app Flutter.
+Aturan iklan: gratis maks 3 aktif per penjual (agen tidak dibatasi), satu iklan aktif per petak, tayang 90 hari lalu kedaluwarsa (bisa ditayangkan ulang).
+
+**Belum dikerjakan:** pengirim OTP WhatsApp sungguhan (sekarang hanya ke log), pembayaran (laporan berbayar, iklan unggulan), verifikasi KTP, dan app Flutter.
 
 ---
 

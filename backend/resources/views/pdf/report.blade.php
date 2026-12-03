@@ -11,23 +11,23 @@
 <meta charset="utf-8">
 <title>Laporan Cek Kebun {{ $check->id }}</title>
 <style>
-  @page { margin: 28px 34px 50px; }
+  @page { margin: 24px 34px 44px; }
   body { font-family: DejaVu Sans, sans-serif; color: #111827; font-size: 10.5px; line-height: 1.45; }
   h1 { font-size: 20px; margin: 0 0 2px; }
   .muted { color: #6B7280; }
   .brand { color: #1F6B4A; font-weight: bold; font-size: 13px; }
   .head td { vertical-align: bottom; }
-  .banner { margin: 12px 0; padding: 10px 14px; border-radius: 6px; background: {{ $L[2] }}; color: {{ $L[1] }}; }
+  .banner { margin: 10px 0; padding: 10px 14px; border-radius: 6px; background: {{ $L[2] }}; color: {{ $L[1] }}; }
   .banner b { font-size: 15px; }
   .map { width: 100%; border-radius: 6px; margin-bottom: 4px; }
   table.t { width: 100%; border-collapse: collapse; margin-top: 6px; }
   table.t th { background: #F3F4F6; text-align: left; font-size: 9.5px; color: #4B5563; padding: 6px 7px; }
-  table.t td { border-bottom: 1px solid #E5E7EB; padding: 6px 7px; vertical-align: top; }
+  table.t td { border-bottom: 1px solid #E5E7EB; padding: 5px 7px; vertical-align: top; }
   .chip { padding: 2px 7px; border-radius: 8px; font-size: 9.5px; font-weight: bold; }
   .c-green { background: #DCFCE7; color: #15803D; } .c-yellow { background: #FEF9C3; color: #854D0E; }
   .c-red { background: #FEE2E2; color: #B91C1C; } .c-gray { background: #F3F4F6; color: #4B5563; }
-  h2 { font-size: 12.5px; margin: 16px 0 4px; }
-  .box { background: #F3F4F6; border-radius: 6px; padding: 9px 12px; margin-top: 14px; font-size: 9.5px; }
+  h2 { font-size: 12.5px; margin: 12px 0 4px; }
+  .box { background: #F3F4F6; border-radius: 6px; padding: 8px 12px; margin-top: 10px; font-size: 9px; }
   .foot { position: fixed; bottom: -32px; left: 0; right: 0; font-size: 8.5px; color: #9CA3AF; }
   .legend span { margin-right: 12px; }
 </style>

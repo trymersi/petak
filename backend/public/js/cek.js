@@ -451,6 +451,14 @@
     $('#banner').innerHTML = `${ICON[check.label] || ICON.yellow}<div><h3>${L.title}</h3><p>${esc(check.headline)}</p></div>`;
     $('#r-rows').innerHTML = rows(check);
     $('#r-todo').innerHTML = todo(check);
+    $('#r-pdf').href = `/api/v1/checks/${check.id}/pdf`;
+    $('#r-pdf').hidden = false;
+    if (parcel?.listing) {
+      $('#r-listing').textContent = 'Kelola iklan petak ini';
+      $('#r-listing').href = `/akun/iklan/${parcel.listing.id}`;
+    } else if (parcel) {
+      $('#r-listing').href = `/akun/iklan/baru?parcel=${parcel.id}`;
+    }
     if (parcel) drawResultMap(parcel, check);
   }
 

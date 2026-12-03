@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\PageController;
 use App\Models\RiskCheck;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -38,8 +39,8 @@ Route::get('/', function () {
             ['when' => 'Minggu 1–2', 'title' => 'Akses data & fondasi', 'desc' => 'Uji layanan Kemenhut dan FIRMS, skema PostGIS, login OTP, Docker.', 'state' => 'done'],
             ['when' => 'Minggu 3–5', 'title' => 'Petak & Cek Kebun', 'desc' => 'Validasi poligon, hitung luas, job Cek Kebun, aturan label, tes otomatis.', 'state' => 'done'],
             ['when' => 'Minggu 3–5', 'title' => 'Web: gambar petak di peta', 'desc' => 'Peta satelit, gambar batas atau unggah KML, login OTP, hasil Cek Kebun di browser.', 'state' => 'done'],
-            ['when' => 'Minggu 6–8', 'title' => 'Iklan & peta pencarian', 'desc' => 'Pasang iklan, cari di peta, halaman berbagi, PDF laporan.', 'state' => 'doing'],
-            ['when' => 'Minggu 9–10', 'title' => 'Pembayaran & admin', 'desc' => 'Midtrans/Xendit, panel admin, moderasi iklan.', 'state' => 'next'],
+            ['when' => 'Minggu 6–8', 'title' => 'Iklan & peta pencarian', 'desc' => 'Pasang iklan dengan foto, cari di peta, halaman berbagi dengan pratinjau WhatsApp, PDF laporan.', 'state' => 'done'],
+            ['when' => 'Minggu 9–10', 'title' => 'Moderasi & pembayaran', 'desc' => 'Antrean moderasi, laporan, petak tumpang tindih (selesai). Midtrans/Xendit menunggu akun merchant.', 'state' => 'doing'],
             ['when' => 'Minggu 11–12', 'title' => 'Uji ke penjual kebun', 'desc' => 'Uji langsung di Threads dan grup Facebook Riau.', 'state' => 'next'],
             ['when' => 'Bulan 4–6', 'title' => 'App Android & iOS', 'desc' => 'Rekam GPS keliling kebun dan kamera berlokasi (Flutter).', 'state' => 'next'],
         ],
@@ -47,3 +48,13 @@ Route::get('/', function () {
 });
 
 Route::view('/cek', 'cek');
+
+Route::view('/cari', 'cari');
+Route::get('/petak/{slug}', [PageController::class, 'listing']);
+Route::get('/petak/{slug}/laporan.pdf', [PageController::class, 'publicPdf'])->middleware('throttle:20,1');
+Route::get('/p/{code}', [PageController::class, 'share']);
+Route::get('/og/{code}.jpg', [PageController::class, 'og'])->middleware('throttle:60,1');
+Route::view('/akun', 'akun');
+Route::get('/akun/iklan/baru', fn () => view('iklan-form', ['id' => null]));
+Route::get('/akun/iklan/{id}', fn (string $id) => view('iklan-form', ['id' => $id]))->where('id', '[0-9a-z]{26}');
+Route::view('/admin', 'admin');
