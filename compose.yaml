@@ -1,0 +1,47 @@
+# Lingkungan pengembangan lokal. Jalankan: docker compose up -d
+# ponytail: php artisan serve untuk dev; nginx + php-fpm saat menyiapkan produksi.
+x-php: &php
+  build: ./backend
+  user: "${UID:-1000}:${GID:-1000}"
+  volumes: ["./backend:/app"]
+  depends_on:
+    db: { condition: service_healthy }
+    redis: { condition: service_started }
+
+services:
+  app:
+    <<: *php
+    command: php artisan serve --host=0.0.0.0 --port=8000
+    ports: ["${APP_PORT:-8210}:8000"]
+
+  worker:
+    <<: *php
+    command: php artisan queue:work redis --queue=checks,default --tries=3 --timeout=300
+
+  db:
+    image: postgis/postgis:16-3.4
+    environment:
+      POSTGRES_DB: petak
+      POSTGRES_USER: petak
+      POSTGRES_PASSWORD: petak
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./backend/database/init-test-db.sql:/docker-entrypoint-initdb.d/init-test-db.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U petak -d petak"]
+      interval: 3s
+      retries: 20
+
+  redis:
+    image: redis:8-alpine
+
+  # Cloudflare Tunnel -> alamatkita.my.id, rute di dashboard: http://app:8000
+  tunnel:
+    image: cloudflare/cloudflared:latest
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${PETAK_TUNNEL_TOKEN:?isi PETAK_TUNNEL_TOKEN di .env}
+    restart: unless-stopped
+
+volumes:
+  pgdata:

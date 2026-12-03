@@ -7,7 +7,7 @@
 Setiap iklan tampil sebagai petak bergaris batas di peta satelit, lengkap dengan
 label risiko 🟢 🟡 🔴: kawasan hutan, moratorium, deforestasi, dan titik api.
 
-![Status](https://img.shields.io/badge/status-perancangan-orange)
+![Status](https://img.shields.io/badge/status-MVP_backend-yellow)
 ![Wilayah](https://img.shields.io/badge/MVP-Riau-1F6B4A)
 ![Backend](https://img.shields.io/badge/Laravel_11-PostGIS-FF2D20?logo=laravel&logoColor=white)
 ![App](https://img.shields.io/badge/Flutter-Android_%7C_iOS-02569B?logo=flutter&logoColor=white)
@@ -28,6 +28,7 @@ label risiko 🟢 🟡 🔴: kawasan hutan, moratorium, deforestasi, dan titik a
 - [Galeri desain](#-galeri-desain)
 - [Roadmap](#️-roadmap)
 - [Model bisnis](#-model-bisnis)
+- [Menjalankan backend](#-menjalankan-backend)
 - [Struktur repo](#-struktur-repo)
 - [Dokumen lengkap](#-dokumen-lengkap)
 - [Pertanyaan terbuka](#-pertanyaan-terbuka)
@@ -119,20 +120,23 @@ Setiap petak diperiksa terhadap empat lapisan data, lalu diberi satu label.
 
 | Label | Arti | Syarat |
 | --- | --- | --- |
-| 🔴 **Risiko tinggi** | Hampir pasti bermasalah | Irisan dengan kawasan hutan > 5% luas petak, **atau** masuk PIPPIB, **atau** Whisp memberi risiko tinggi |
-| 🟡 **Perlu dicek** | Ada indikasi, cek lebih lanjut | Irisan 0–5%, **atau** jarak ke batas kawasan < 500 m, **atau** ada titik api di dalam petak, **atau** ada lapisan yang gagal diperiksa |
+| 🔴 **Risiko tinggi** | Hampir pasti bermasalah | Irisan dengan kawasan hutan > 5% luas petak, **atau** masuk PIPPIB (≥ 1%), **atau** deforestasi setelah 2020 > 5% |
+| 🟡 **Perlu dicek** | Ada indikasi, cek lebih lanjut | Irisan 0–5%, **atau** jarak ke batas kawasan < 500 m, **atau** deforestasi 0–5%, **atau** ada titik api di dalam petak, **atau** ada lapisan yang gagal diperiksa |
 | 🟢 **Risiko rendah** | Tidak ada temuan | Tidak memenuhi satu pun syarat di atas |
 | ⚪ **Belum dicek** | — | Cek Kebun belum dijalankan |
 
 **Sumber data:**
 
-| Lapisan | Sumber | Tahap |
+| Lapisan | Sumber | Status |
 | --- | --- | --- |
-| Kawasan hutan (1:250.000) | Geoportal Kemenhut (SIGAP) | MVP |
-| PIPPIB (hutan primer & gambut) | Geoportal Kemenhut | MVP |
-| Titik api, 5 tahun terakhir | NASA FIRMS | MVP |
-| Deforestasi setelah 2020 | FAO Whisp (JRC GFC2020, Hansen) | Tahap 2 |
-| Bidang tanah | Bhumi ATR/BPN (hanya ditautkan) | MVP |
+| Kawasan hutan (1:250.000, Juni 2026) | Geoportal Planologi Kemenhut | ✅ jalan |
+| PIPPIB (hutan primer & gambut, 2026 II) | Geoportal Planologi Kemenhut | ✅ jalan |
+| Deforestasi 2020–2025 | Geoportal Planologi Kemenhut (data resmi) | ✅ jalan, menggantikan Whisp |
+| Titik api, 5 tahun terakhir | Arsip NASA FIRMS VIIRS | ✅ jalan (impor ke PostGIS) |
+| Bidang tanah | Bhumi ATR/BPN (hanya ditautkan) | belum |
+
+Cara kerjanya (layanan Kemenhut hanya membuka gambar peta, jadi irisan dihitung per piksel) ada di
+[Metodologi Cek Kebun](docs/05-metodologi-cek-kebun.md).
 
 > [!WARNING]
 > Label bersifat **indikatif, bukan pendapat hukum**. Data berskala 1:250.000, jadi
@@ -240,8 +244,8 @@ Desain interaktif versi lengkap: [`desain/desain-web.html`](desain/desain-web.ht
 
 **Urutan kerja MVP (±12 minggu, satu developer):**
 
-- [ ] **Minggu 1–2:** tes akses Kemenhut & FIRMS, skema PostGIS, auth OTP
-- [ ] **Minggu 3–5:** gambar petak, validasi, hitung luas, job Cek Kebun & aturan label
+- [x] **Minggu 1–2:** tes akses Kemenhut & FIRMS, skema PostGIS, auth OTP *(OTP baru ke log)*
+- [ ] **Minggu 3–5:** gambar petak *(UI web belum)*, ~~validasi, hitung luas, job Cek Kebun & aturan label~~ ✅
 - [ ] **Minggu 6–8:** iklan, peta pencarian, halaman berbagi, PDF laporan
 - [ ] **Minggu 9–10:** pembayaran, panel admin, moderasi
 - [ ] **Minggu 11–12:** uji ke penjual kebun di Threads & grup FB Riau
@@ -266,16 +270,60 @@ Iklan **gratis** supaya peta cepat terisi. Pendapatan datang dari laporan risiko
 
 ---
 
+## 🧑‍💻 Menjalankan backend
+
+Butuh Docker saja (PHP, PostgreSQL + PostGIS, dan Redis berjalan di container).
+
+```bash
+cp backend/.env.example backend/.env
+docker compose up -d --build
+docker compose run --rm app composer install
+docker compose run --rm app php artisan key:generate
+docker compose run --rm app php artisan migrate
+docker compose run --rm app php artisan firms:import     # titik api 5 tahun terakhir (±1 menit)
+docker compose run --rm app php artisan test             # 20 tes, memakai database petak_test
+```
+
+API berjalan di `http://localhost:8210/api/v1`. Di lingkungan lokal, kode OTP ikut dibalas sebagai `debug_code`.
+
+```bash
+A=http://localhost:8210/api/v1; H='Accept: application/json'
+curl -s -H "$H" -X POST $A/auth/otp -d phone=081234567890            # → debug_code
+curl -s -H "$H" -X POST $A/auth/verify -d phone=081234567890 -d code=XXXXXX   # → token
+curl -s -H "$H" -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
+  -X POST $A/parcels -d '{"source":"drawn","geometry":{"type":"Polygon","coordinates":[[[101.44,0.48],[101.448,0.48],[101.448,0.474],[101.44,0.474],[101.44,0.48]]]}}'
+curl -s -H "$H" -H "Authorization: Bearer $TOKEN" -X POST $A/parcels/$PARCEL_ID/checks   # antrekan Cek Kebun
+curl -s -H "$H" -H "Authorization: Bearer $TOKEN" $A/checks/$CHECK_ID                     # label + temuan
+```
+
+| Endpoint | Fungsi |
+| --- | --- |
+| `POST /auth/otp`, `POST /auth/verify`, `GET /me`, `POST /auth/logout` | Login nomor HP + OTP |
+| `GET/POST /parcels`, `GET/DELETE /parcels/{id}` | Petak: validasi geometri, luas, keliling (PostGIS) |
+| `POST /parcels/{id}/checks` | Antrekan Cek Kebun (worker `checks`) |
+| `GET /checks/{id}` | Status, label, kalimat utama, temuan per lapisan, versi data |
+
+**Belum dikerjakan:** pengirim OTP WhatsApp sungguhan (sekarang hanya ke log), pembayaran sebelum cek, PDF laporan,
+iklan/peta pencarian, web, dan app Flutter.
+
+---
+
 ## 📁 Struktur repo
 
 ```
 petak-tanah/
 ├── README.md                          ← kamu di sini
+├── compose.yaml                       ← app, worker, PostGIS, Redis
+├── backend/                           ← Laravel 13 API (Cek Kebun, petak, login OTP)
+│   ├── app/Services/CekKebun/         ← pembaca piksel, aturan label, klien Kemenhut
+│   ├── config/petak.php               ← ambang label, layer, wilayah layanan
+│   └── tests/                         ← unit + feature (PostGIS sungguhan)
 ├── docs/
 │   ├── 01-ringkasan-arsitektur.md     ← produk, alur, arsitektur, model data, bisnis
 │   ├── 02-halaman-web.md              ← sistem desain + spesifikasi W1–W23 & admin A1–A12
 │   ├── 03-layar-android-ios.md        ← spesifikasi layar M1–M19, izin, offline, syarat toko
-│   └── 04-spesifikasi-produksi.md     ← hak akses, skema SQL, API, infra, keamanan, checklist
+│   ├── 04-spesifikasi-produksi.md     ← hak akses, skema SQL, API, infra, keamanan, checklist
+│   └── 05-metodologi-cek-kebun.md     ← sumber data terkini & cara label dihitung
 └── desain/
     ├── desain-web.html                ← mockup web interaktif
     ├── desain-mobile.html             ← mockup Android/iOS interaktif
@@ -293,6 +341,7 @@ petak-tanah/
 | 2 | [**Halaman Web**](docs/02-halaman-web.md) | Token desain, komponen inti, peta situs, spesifikasi tiap halaman publik/akun/admin, SEO |
 | 3 | [**Layar Android & iOS**](docs/03-layar-android-ios.md) | Navigasi, perbedaan platform, rekam GPS keliling, kamera berlokasi, izin, offline, push |
 | 4 | [**Spesifikasi Produksi**](docs/04-spesifikasi-produksi.md) | RBAC, status & transisi, DDL PostgreSQL, kontrak API, deployment, backup, keamanan (OWASP), SLO, pengujian, checklist rilis |
+| 5 | [**Metodologi Cek Kebun**](docs/05-metodologi-cek-kebun.md) | Alamat layanan Kemenhut terbaru, cara irisan dihitung dari gambar peta, aturan label 2026.1, hasil uji |
 
 ---
 
@@ -300,8 +349,8 @@ petak-tanah/
 
 Harus terjawab sebelum mulai membangun:
 
-- [ ] Apakah layanan Kemenhut bisa di-query dari server di Indonesia? *(tidak merespons saat dites 3 Des 2026)*
-- [ ] Berapa biaya Google Earth Engine untuk pemakaian komersial skala kecil?
+- [x] Apakah layanan Kemenhut bisa diakses? **Bisa**, lewat alamat baru `geoportal.planologi.kehutanan.go.id`, tetapi hanya sebagai gambar peta ([detail](docs/05-metodologi-cek-kebun.md))
+- [x] ~~Berapa biaya Google Earth Engine?~~ Tidak perlu untuk MVP: deforestasi diambil dari data resmi Kemenhut
 - [ ] Apakah 10 penjual kebun di Threads/FB mau menggambar petaknya kalau dibantu?
 - [ ] Berapa harga laporan yang mau dibayar pembeli? (uji Rp99rb vs Rp149rb vs Rp299rb)
 - [ ] Apakah sudah ada pesaing lokal yang memakai poligon?
