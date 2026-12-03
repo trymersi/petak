@@ -8,6 +8,7 @@ use App\Jobs\RunRiskCheck;
 use App\Models\Parcel;
 use App\Models\RiskCheck;
 use App\Services\ParcelGeometry;
+use App\Services\ParcelOverlaps;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -45,6 +46,7 @@ class ParcelController extends Controller
             'geom' => DB::raw('ST_SetSRID(ST_GeomFromGeoJSON('.DB::getPdo()->quote($g['geojson']).'), 4326)'),
         ]);
         $parcel->save();
+        ParcelOverlaps::detect($parcel);
 
         return response()->json(['data' => self::present($parcel->fresh())], 201);
     }
@@ -59,6 +61,9 @@ class ParcelController extends Controller
     public function destroy(Request $request, Parcel $parcel)
     {
         $this->authorizeOwner($request, $parcel);
+        if ($parcel->activeListing()) {
+            throw new ApiException('parcel_has_listing', 'Petak ini masih punya iklan aktif. Turunkan iklannya dulu.', 409);
+        }
         $parcel->delete();
 
         return response()->noContent();
@@ -110,10 +115,12 @@ class ParcelController extends Controller
             'verification_level' => $p->verification_level,
             'geometry' => $withGeometry ? $p->geojson() : null,
             'latest_check' => $latest ? CheckController::present($latest, withFindings: false) : null,
+            'overlaps' => $withGeometry ? ParcelOverlaps::of($p->id) : null,
+            'listing' => ($l = $p->activeListing()) ? ['id' => $l->id, 'slug' => $l->slug, 'status' => $l->status] : null,
             'created_at' => $p->created_at?->toIso8601ZuluString(),
         ];
         if (! $withGeometry) {
-            unset($out['geometry']);
+            unset($out['geometry'], $out['overlaps']);
         }
 
         return $out;

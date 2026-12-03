@@ -30,6 +30,16 @@ class Parcel extends Model
         return $this->hasMany(RiskCheck::class)->latest();
     }
 
+    public function listings()
+    {
+        return $this->hasMany(Listing::class);
+    }
+
+    public function activeListing(): ?Listing
+    {
+        return $this->listings()->whereIn('status', [...Listing::ACTIVE, 'sold'])->latest()->first();
+    }
+
     /** Geometri sebagai array GeoJSON. */
     public function geojson(): array
     {

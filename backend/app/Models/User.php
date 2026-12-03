@@ -23,6 +23,16 @@ class User extends Authenticatable
         ];
     }
 
+    public function hasRole(string ...$roles): bool
+    {
+        return (bool) array_intersect($roles, $this->roles ?? []);
+    }
+
+    public function listings()
+    {
+        return $this->hasMany(Listing::class, 'seller_id');
+    }
+
     public function parcels()
     {
         return $this->hasMany(Parcel::class, 'owner_id');

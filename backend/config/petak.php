@@ -11,6 +11,13 @@ return [
         'max_points' => 5_000,
     ],
 
+    'listing' => [
+        'max_active_seller' => 3,   // iklan dasar gratis (docs/01)
+        'trusted_days' => 30,       // akun lebih muda dari ini → iklan ditinjau moderator dulu
+        'expire_days' => 90,
+        'max_photos' => 10,
+    ],
+
     'otp' => [
         'driver' => env('OTP_DRIVER', 'log'),
         'ttl_minutes' => 5,

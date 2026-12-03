@@ -6,6 +6,7 @@ use App\Exceptions\ApiException;
 use App\Http\Controllers\Controller;
 use App\Models\RiskCheck;
 use App\Services\CekKebun\RiskRules;
+use App\Services\ReportPdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -13,19 +14,34 @@ class CheckController extends Controller
 {
     public function show(Request $request, RiskCheck $check)
     {
-        $u = $request->user();
-        $allowed = $check->requested_by === $u->id
-            || $check->parcel()->value('owner_id') === $u->id
-            || in_array('admin', $u->roles ?? [], true);
-        if (! $allowed) {
-            throw new ApiException('not_found', 'Data tidak ditemukan.', 404);
-        }
+        self::authorize($request, $check);
 
         return response()->json(['data' => self::present($check)]);
     }
 
+    public function pdf(Request $request, RiskCheck $check, ReportPdf $pdf)
+    {
+        self::authorize($request, $check);
+        if (! in_array($check->status, ['done', 'partial'], true)) {
+            throw new ApiException('check_not_finished', 'Cek Kebun belum selesai.', 409);
+        }
+
+        return $pdf->make($check)->download('cek-kebun-'.$check->id.'.pdf');
+    }
+
+    private static function authorize(Request $request, RiskCheck $check): void
+    {
+        $u = $request->user();
+        $allowed = $check->requested_by === $u->id
+            || $check->parcel()->withTrashed()->value('owner_id') === $u->id
+            || $u->hasRole('admin', 'moderator');
+        if (! $allowed) {
+            throw new ApiException('not_found', 'Data tidak ditemukan.', 404);
+        }
+    }
+
     /** Titik api di sekitar petak untuk digambar di peta hasil: [[lon, lat, tanggal], ...] */
-    private static function hotspots(RiskCheck $c): array
+    public static function hotspots(RiskCheck $c): array
     {
         $r = config('petak.rules');
         $rows = DB::select(<<<'SQL'

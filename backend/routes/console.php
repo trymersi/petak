@@ -1,8 +1,7 @@
 <?php
 
-use Illuminate\Foundation\Inspiring;
-use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Schedule;
 
-Artisan::command('inspire', function () {
-    $this->comment(Inspiring::quote());
-})->purpose('Display an inspiring quote');
+Schedule::command('listings:expire')->dailyAt('01:00');
+// Arsip FIRMS tahun lalu biasanya lengkap awal tahun; impor ulang aman (ON CONFLICT DO NOTHING).
+Schedule::command('firms:import')->monthlyOn(1, '02:00');

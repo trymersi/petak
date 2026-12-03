@@ -10,9 +10,9 @@ use RuntimeException;
 /** Ambil gambar lapisan dari ArcGIS Server Kemenhut (operasi `export`), dengan cache. */
 class KemenhutClient
 {
-    public function image(string $service, array $bbox, int $w, int $h): GdImage
+    public function image(string $service, array $bbox, int $w, int $h, array $extra = []): GdImage
     {
-        $params = [
+        $params = $extra + [
             'bbox' => implode(',', array_map(fn ($v) => round($v, 7), $bbox)),
             'bboxSR' => 4326,
             'imageSR' => 4326,
