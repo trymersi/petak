@@ -6,6 +6,8 @@ use App\Exceptions\ApiException;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Laravel\Sanctum\PersonalAccessToken;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\RateLimiter;
@@ -71,6 +73,14 @@ class AuthController extends Controller
         }
         $user->forceFill(['last_login_at' => now()])->save();
 
+        // Permintaan dari web sendiri (stateful) → sesi cookie; dari app → token Bearer.
+        if ($request->hasSession()) {
+            Auth::guard('web')->login($user);
+            $request->session()->regenerate();
+
+            return response()->json(['data' => ['user' => self::user($user)]]);
+        }
+
         return response()->json(['data' => [
             'token' => $user->createToken($data['device_name'] ?? 'api')->plainTextToken,
             'user' => self::user($user),
@@ -84,7 +94,15 @@ class AuthController extends Controller
 
     public function logout(Request $request)
     {
-        $request->user()->currentAccessToken()?->delete();
+        $token = $request->user()->currentAccessToken();
+        if ($token instanceof PersonalAccessToken) {
+            $token->delete();
+        }
+        if ($request->hasSession()) {
+            Auth::guard('web')->logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+        }
 
         return response()->noContent();
     }

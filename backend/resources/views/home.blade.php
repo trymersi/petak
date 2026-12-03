@@ -215,7 +215,7 @@
       <a href="#developer">Developer</a>
     </div>
     <span class="spacer"></span>
-    <a class="btn btn-secondary btn-sm" href="https://github.com/trymersi/petak/blob/main/docs/05-metodologi-cek-kebun.md">Metodologi</a>
+    <a class="btn btn-secondary btn-sm" href="/cek">Coba Cek Kebun</a>
     <a class="btn btn-primary btn-sm" href="https://github.com/trymersi/petak">
       <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.38v-1.34c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.05-.49.05-.49.8.06 1.23.83 1.23.83.72 1.22 1.87.87 2.33.66.07-.52.28-.87.5-1.07-1.78-.2-3.65-.89-3.65-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.22 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15 0 3.07-1.87 3.75-3.66 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 8 0"/></svg>
       GitHub
@@ -230,10 +230,10 @@
       <h1>Cari kebun dengan batas yang jelas. Cek risikonya sebelum membeli.</h1>
       <p class="lead">Setiap iklan tampil sebagai petak bergaris batas di peta satelit, lengkap dengan cek otomatis: apakah beririsan dengan kawasan hutan, moratorium, deforestasi setelah 2020, atau bekas titik api.</p>
       <div class="hero-cta">
-        <a class="btn btn-primary" href="#cek-kebun">Lihat cara kerja Cek Kebun</a>
-        <a class="btn btn-secondary" href="https://github.com/trymersi/petak">Baca dokumen lengkap</a>
+        <a class="btn btn-primary" href="/cek">Coba Cek Kebun</a>
+        <a class="btn btn-secondary" href="#cek-kebun">Lihat cara kerjanya</a>
       </div>
-      <div class="status"><span class="pulse" aria-hidden="true"></span> Sedang dibangun · backend Cek Kebun sudah berjalan dengan data resmi</div>
+      <div class="status"><span class="pulse" aria-hidden="true"></span> Sedang dibangun · Cek Kebun sudah bisa dicoba dengan data resmi</div>
     </div>
 
     <div class="map" role="img" aria-label="Ilustrasi peta satelit dengan petak kebun berlabel hijau, kuning, dan merah">
@@ -486,7 +486,7 @@
       <details><summary>Dari mana datanya?</summary><p>Kawasan hutan, PIPPIB, dan deforestasi dari Geoportal Planologi Kementerian Kehutanan. Titik api dari arsip NASA FIRMS (satelit VIIRS). Versi setiap lapisan dicatat di setiap hasil cek.</p></details>
       <details><summary>Apakah Petak ikut menjadi perantara transaksi?</summary><p>Tidak. Petak hanya menampilkan informasi dan menghubungkan pembeli dengan penjual lewat WhatsApp. Tidak ada escrow, komisi, atau chat internal.</p></details>
       <details><summary>Bisakah mengecek lahan yang belum diiklankan?</summary><p>Bisa. Pembeli atau notaris dapat menggambar petak yang ditawarkan kepadanya di luar platform, lalu menjalankan Cek Kebun untuk petak itu.</p></details>
-      <details><summary>Kapan bisa dipakai umum?</summary><p>MVP direncanakan untuk wilayah Riau lebih dulu. Backend Cek Kebun sudah berjalan; web untuk menggambar petak dan memasang iklan sedang dikerjakan.</p></details>
+      <details><summary>Kapan bisa dipakai umum?</summary><p>MVP direncanakan untuk wilayah Riau lebih dulu. Cek Kebun sudah bisa dicoba di <a href="/cek">halaman Cek Kebun</a>; pemasangan iklan sedang dikerjakan.</p></details>
     </div>
   </div>
 </section>

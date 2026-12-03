@@ -82,6 +82,19 @@ class CekKebunApiTest extends TestCase
         $this->postJson('/api/v1/auth/verify', ['phone' => '081234567890', 'code' => '123456'])->assertJsonPath('error.code', 'otp_expired');
     }
 
+    public function test_web_login_uses_session_cookie_instead_of_token(): void
+    {
+        cache()->put('otp:+6281234567890', ['hash' => hash('sha256', '123456'), 'attempts' => 0], 300);
+        $web = ['Origin' => config('app.url'), 'Referer' => config('app.url').'/cek'];
+
+        $res = $this->withHeaders($web)->postJson('/api/v1/auth/verify', ['phone' => '081234567890', 'code' => '123456'])->assertOk();
+        $this->assertArrayNotHasKey('token', $res->json('data'));
+        $this->assertAuthenticated('web');
+
+        $this->withHeaders($web)->getJson('/api/v1/me')->assertOk()->assertJsonPath('data.phone', '+6281234567890');
+        $this->withHeaders($web)->postJson('/api/v1/auth/logout')->assertNoContent();
+    }
+
     public function test_otp_locks_after_five_wrong_codes(): void
     {
         cache()->put('otp:+6281234567890', ['hash' => hash('sha256', '123456'), 'attempts' => 0], 300);

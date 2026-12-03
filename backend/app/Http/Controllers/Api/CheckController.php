@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Models\RiskCheck;
 use App\Services\CekKebun\RiskRules;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class CheckController extends Controller
 {
@@ -21,6 +22,22 @@ class CheckController extends Controller
         }
 
         return response()->json(['data' => self::present($check)]);
+    }
+
+    /** Titik api di sekitar petak untuk digambar di peta hasil: [[lon, lat, tanggal], ...] */
+    private static function hotspots(RiskCheck $c): array
+    {
+        $r = config('petak.rules');
+        $rows = DB::select(<<<'SQL'
+            SELECT ST_X(h.geom) AS lon, ST_Y(h.geom) AS lat, h.acquired_on
+            FROM risk_checks c
+            JOIN hotspots h ON ST_DWithin(h.geom::geography, c.geom_snapshot::geography, ?)
+             AND h.acquired_on >= (current_date - make_interval(years => ?))
+            WHERE c.id = ?
+            ORDER BY h.acquired_on DESC LIMIT 200
+            SQL, [$r['hotspot_radius_m'], $r['hotspot_years'], $c->id]);
+
+        return array_map(fn ($h) => [round($h->lon, 5), round($h->lat, 5), $h->acquired_on], $rows);
     }
 
     public static function present(RiskCheck $c, bool $withFindings = true): array
@@ -49,6 +66,7 @@ class CheckController extends Controller
                 'fetched_at' => $f->fetched_at?->toIso8601ZuluString(),
             ])->all();
             $out['data_versions'] = $c->data_versions;
+            $out['hotspots'] = self::hotspots($c);
             $out['disclaimer'] = 'Hasil indikatif berbasis peta skala 1:250.000, bukan dokumen hukum. Wajib dicek ke BPN dan dinas kehutanan.';
         }
 

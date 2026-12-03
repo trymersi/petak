@@ -7,7 +7,8 @@
 Setiap iklan tampil sebagai petak bergaris batas di peta satelit, lengkap dengan
 label risiko 🟢 🟡 🔴: kawasan hutan, moratorium, deforestasi, dan titik api.
 
-![Status](https://img.shields.io/badge/status-MVP_backend-yellow)
+![Status](https://img.shields.io/badge/status-MVP-yellow)
+[![Demo](https://img.shields.io/badge/coba-trymersianto.id%2Fcek-1F6B4A)](https://trymersianto.id/cek)
 ![Wilayah](https://img.shields.io/badge/MVP-Riau-1F6B4A)
 ![Backend](https://img.shields.io/badge/Laravel_11-PostGIS-FF2D20?logo=laravel&logoColor=white)
 ![App](https://img.shields.io/badge/Flutter-Android_%7C_iOS-02569B?logo=flutter&logoColor=white)
@@ -245,7 +246,7 @@ Desain interaktif versi lengkap: [`desain/desain-web.html`](desain/desain-web.ht
 **Urutan kerja MVP (±12 minggu, satu developer):**
 
 - [x] **Minggu 1–2:** tes akses Kemenhut & FIRMS, skema PostGIS, auth OTP *(OTP baru ke log)*
-- [ ] **Minggu 3–5:** gambar petak *(UI web belum)*, ~~validasi, hitung luas, job Cek Kebun & aturan label~~ ✅
+- [x] **Minggu 3–5:** gambar petak di web ([/cek](https://trymersianto.id/cek)), validasi, hitung luas, job Cek Kebun & aturan label
 - [ ] **Minggu 6–8:** iklan, peta pencarian, halaman berbagi, PDF laporan
 - [ ] **Minggu 9–10:** pembayaran, panel admin, moderasi
 - [ ] **Minggu 11–12:** uji ke penjual kebun di Threads & grup FB Riau
@@ -284,7 +285,8 @@ docker compose run --rm app php artisan firms:import     # titik api 5 tahun ter
 docker compose run --rm app php artisan test             # 20 tes, memakai database petak_test
 ```
 
-API berjalan di `http://localhost:8210/api/v1`. Di lingkungan lokal, kode OTP ikut dibalas sebagai `debug_code`.
+Web berjalan di `http://localhost:8210` (halaman keterangan `/`, Cek Kebun `/cek`), API di `http://localhost:8210/api/v1`.
+Web login lewat sesi cookie Sanctum; app memakai token Bearer. Di lingkungan lokal, kode OTP ikut dibalas sebagai `debug_code`.
 
 ```bash
 A=http://localhost:8210/api/v1; H='Accept: application/json'
@@ -304,7 +306,7 @@ curl -s -H "$H" -H "Authorization: Bearer $TOKEN" $A/checks/$CHECK_ID           
 | `GET /checks/{id}` | Status, label, kalimat utama, temuan per lapisan, versi data |
 
 **Belum dikerjakan:** pengirim OTP WhatsApp sungguhan (sekarang hanya ke log), pembayaran sebelum cek, PDF laporan,
-iklan/peta pencarian, web, dan app Flutter.
+iklan/peta pencarian, dan app Flutter.
 
 ---
 

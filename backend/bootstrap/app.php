@@ -8,6 +8,7 @@ use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Exceptions\ThrottleRequestsException;
+use Illuminate\Session\TokenMismatchException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -24,6 +25,8 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->trustProxies(at: '*'); // di belakang Cloudflare Tunnel
+        // Web (domain sendiri) login lewat sesi cookie Sanctum; app memakai token Bearer.
+        $middleware->statefulApi();
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->render(function (Throwable $e, Request $request) {
@@ -37,6 +40,7 @@ return Application::configure(basePath: dirname(__DIR__))
                 $e instanceof AuthenticationException => [401, 'unauthenticated', 'Silakan masuk dulu.', []],
                 $e instanceof AuthorizationException, $e instanceof AccessDeniedHttpException => [403, 'forbidden', 'Anda tidak berhak mengakses ini.', []],
                 $e instanceof ModelNotFoundException, $e instanceof NotFoundHttpException => [404, 'not_found', 'Data tidak ditemukan.', []],
+                $e instanceof TokenMismatchException => [419, 'csrf_mismatch', 'Sesi kedaluwarsa. Muat ulang halaman.', []],
                 $e instanceof ThrottleRequestsException => [429, 'too_many_requests', 'Terlalu sering. Coba lagi nanti.', []],
                 default => null,
             } ?? [null, null, null, null];

@@ -37,11 +37,13 @@ Route::get('/', function () {
         'roadmap' => [
             ['when' => 'Minggu 1–2', 'title' => 'Akses data & fondasi', 'desc' => 'Uji layanan Kemenhut dan FIRMS, skema PostGIS, login OTP, Docker.', 'state' => 'done'],
             ['when' => 'Minggu 3–5', 'title' => 'Petak & Cek Kebun', 'desc' => 'Validasi poligon, hitung luas, job Cek Kebun, aturan label, tes otomatis.', 'state' => 'done'],
-            ['when' => 'Minggu 3–5', 'title' => 'Web: gambar petak di peta', 'desc' => 'Peta satelit, gambar batas, hasil Cek Kebun di browser.', 'state' => 'doing'],
-            ['when' => 'Minggu 6–8', 'title' => 'Iklan & peta pencarian', 'desc' => 'Pasang iklan, cari di peta, halaman berbagi, PDF laporan.', 'state' => 'next'],
+            ['when' => 'Minggu 3–5', 'title' => 'Web: gambar petak di peta', 'desc' => 'Peta satelit, gambar batas atau unggah KML, login OTP, hasil Cek Kebun di browser.', 'state' => 'done'],
+            ['when' => 'Minggu 6–8', 'title' => 'Iklan & peta pencarian', 'desc' => 'Pasang iklan, cari di peta, halaman berbagi, PDF laporan.', 'state' => 'doing'],
             ['when' => 'Minggu 9–10', 'title' => 'Pembayaran & admin', 'desc' => 'Midtrans/Xendit, panel admin, moderasi iklan.', 'state' => 'next'],
             ['when' => 'Minggu 11–12', 'title' => 'Uji ke penjual kebun', 'desc' => 'Uji langsung di Threads dan grup Facebook Riau.', 'state' => 'next'],
             ['when' => 'Bulan 4–6', 'title' => 'App Android & iOS', 'desc' => 'Rekam GPS keliling kebun dan kamera berlokasi (Flutter).', 'state' => 'next'],
         ],
     ]);
 });
+
+Route::view('/cek', 'cek');
