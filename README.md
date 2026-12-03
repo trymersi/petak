@@ -311,7 +311,7 @@ iklan/peta pencarian, web, dan app Flutter.
 ## 📁 Struktur repo
 
 ```
-petak-tanah/
+petak/
 ├── README.md                          ← kamu di sini
 ├── compose.yaml                       ← app, worker, PostGIS, Redis
 ├── backend/                           ← Laravel 13 API (Cek Kebun, petak, login OTP)
