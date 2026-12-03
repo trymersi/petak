@@ -35,7 +35,7 @@ services:
   redis:
     image: redis:8-alpine
 
-  # Cloudflare Tunnel -> alamatkita.my.id, rute di dashboard: http://app:8000
+  # Cloudflare Tunnel -> trymersianto.id, rute di dashboard: http://app:8000
   tunnel:
     image: cloudflare/cloudflared:latest
     command: tunnel --no-autoupdate run
