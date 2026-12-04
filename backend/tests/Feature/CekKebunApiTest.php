@@ -30,6 +30,9 @@ class CekKebunApiTest extends TestCase
                     return Http::response('down', 503);
                 }
             }
+            if (str_contains($req->url(), 'getSamples')) {
+                return Http::response(['samples' => [['value' => '0.2'], ['value' => '0.5']]]);
+            }
             if (str_contains($req->url(), '/MapServer/0')) {
                 return Http::response(['name' => 'LAYER_UJI']);
             }

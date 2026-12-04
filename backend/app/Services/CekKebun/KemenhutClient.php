@@ -44,6 +44,31 @@ class KemenhutClient
         return $img;
     }
 
+    /** Fitur yang beririsan dengan poligon (operasi `identify`): atribut saja, tanpa geometri. Di-cache. */
+    public function identify(string $service, array $multipolygon, array $bbox, int $w, int $h): array
+    {
+        $params = [
+            'geometry' => json_encode(['rings' => array_merge(...$multipolygon), 'spatialReference' => ['wkid' => 4326]]),
+            'geometryType' => 'esriGeometryPolygon',
+            'sr' => 4326,
+            'layers' => 'all:0',
+            'tolerance' => 0,
+            'mapExtent' => implode(',', $bbox),
+            'imageDisplay' => "$w,$h,96",
+            'returnGeometry' => 'false',
+            'f' => 'json',
+        ];
+
+        return Cache::remember('kemenhut:id:'.sha1($service.json_encode($params)), now()->addDays(config('petak.kemenhut.cache_days')), function () use ($service, $params) {
+            $res = Http::timeout(45)->retry(2, 2000, throw: false)->asForm()->post($this->url($service).'/identify', $params);
+            if (! $res->successful() || $res->json('error')) {
+                throw new RuntimeException("Identify $service gagal (HTTP {$res->status()}).");
+            }
+
+            return array_map(fn ($r) => $r['attributes'] ?? [], $res->json('results') ?? []);
+        });
+    }
+
     /** Nama layer di server, misalnya KWSHUTAN_AR_250K_JUNI2026_REV1: dicatat sebagai versi data. */
     public function version(string $service): string
     {

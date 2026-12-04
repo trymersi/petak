@@ -317,8 +317,8 @@
     yellow: '<svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3.5 21.5 20h-19z"/><path d="M12 10v4.5M12 17.2v.1"/></svg>',
     red: '<svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8.5 8.5 7 7m0-7-7 7"/></svg>',
   };
-  const PERIOD_NAMES = { kawasan_hutan: 'Kawasan hutan', pippib: 'PIPPIB (moratorium)', deforestasi: 'Deforestasi setelah 2020', titik_api: 'Titik api (5 tahun)' };
-  const CLASS_NAMES = { konservasi: 'Konservasi', lindung: 'Hutan lindung', produksi_tetap: 'Hutan produksi tetap', produksi_terbatas: 'Hutan produksi terbatas', produksi_konversi: 'Hutan produksi konversi', apl: 'APL', tubuh_air: 'Tubuh air', tidak_terdefinisi: 'Tidak terdefinisi', gambut: 'Gambut', hutan_primer: 'Hutan primer' };
+  const PERIOD_NAMES = { kawasan_hutan: 'Kawasan hutan', pippib: 'PIPPIB (moratorium)', deforestasi: 'Deforestasi setelah 2020', konsesi: 'Areal konsesi (PBPH)', titik_api: 'Titik api (5 tahun)', banjir: 'Bahaya banjir' };
+  const CLASS_NAMES = { konservasi: 'Konservasi', lindung: 'Hutan lindung', produksi_tetap: 'Hutan produksi tetap', produksi_terbatas: 'Hutan produksi terbatas', produksi_konversi: 'Hutan produksi konversi', apl: 'APL', tubuh_air: 'Tubuh air', tidak_terdefinisi: 'Tidak terdefinisi', gambut: 'Gambut', hutan_primer: 'Hutan primer', rendah: 'Rendah', sedang: 'Sedang', tinggi: 'Tinggi' };
 
   function chip(f) {
     if (f.status !== 'ok') return ['gray', 'Tidak tersedia'];
@@ -327,6 +327,18 @@
       if (d.inside > 0) return ['yellow', `${d.inside} titik di dalam petak`];
       if (d.within_radius > 0) return ['gray', `${d.within_radius} titik dalam 1 km`];
       return ['green', 'Tidak ada'];
+    }
+    if (f.layer === 'konsesi' && f.result === 'overlap') {
+      const rp = f.detail?.revoked_pct || 0;
+      if (rp > 0) return [rp > 5 ? 'red' : 'yellow', `Izin dicabut ${fmt(rp, rp < 10 ? 1 : 0)}%`];
+      return ['yellow', `Areal izin ${fmt(f.overlap_pct, f.overlap_pct < 10 ? 1 : 0)}%`];
+    }
+    if (f.layer === 'banjir') {
+      const c = f.detail?.classes_pct || {};
+      if (!f.detail?.cells) return ['green', 'Di luar zona bahaya'];
+      if (c.tinggi >= 50) return ['yellow', `Tinggi ${fmt(c.tinggi)}%`];
+      if (c.tinggi > 0) return ['gray', `Sebagian tinggi (${fmt(c.tinggi)}%)`];
+      return c.sedang > 0 ? ['gray', 'Sedang'] : ['green', 'Rendah'];
     }
     if (f.result === 'overlap') {
       const red = (f.layer === 'kawasan_hutan' && f.overlap_pct > 5) || (f.layer === 'pippib' && f.overlap_pct >= 1) || (f.layer === 'deforestasi' && f.overlap_pct > 5);
@@ -345,10 +357,12 @@
   function rows(check) {
     return check.findings.map((f) => {
       const [c, t] = chip(f);
-      const classes = f.detail?.classes_pct ? Object.entries(f.detail.classes_pct).filter(([, p]) => p > 0).map(([k, p]) => `${CLASS_NAMES[k] || k} ${fmt(p, p < 10 ? 1 : 0)}%`).join(' · ') : '';
-      const irisan = f.layer === 'titik_api' || f.status !== 'ok' ? '—' : `${fmt((f.overlap_m2 || 0) / 10000, 2)} ha`;
-      const jarak = f.status !== 'ok' ? '—' : f.distance_m === null ? (f.layer === 'titik_api' ? '> 1 km' : '> 500 m') : fmtDist(f.distance_m);
-      const src = f.layer === 'titik_api' ? 'NASA FIRMS' : 'Kemenhut';
+      const holders = (f.detail?.holders || []).map((h) => `${h.name}${h.sk ? ' (' + h.sk + ')' : ''}${h.revoked ? ': ' + h.revoked : ''}`).join(' · ');
+      const classes = holders || (f.detail?.classes_pct ? Object.entries(f.detail.classes_pct).filter(([, p]) => p > 0).map(([k, p]) => `${CLASS_NAMES[k] || k} ${fmt(p, p < 10 ? 1 : 0)}%`).join(' · ') : '');
+      const info = f.layer === 'titik_api' || f.layer === 'banjir';
+      const irisan = info || f.status !== 'ok' ? '—' : `${fmt((f.overlap_m2 || 0) / 10000, 2)} ha`;
+      const jarak = f.status !== 'ok' || f.layer === 'banjir' ? '—' : f.distance_m === null ? (f.layer === 'titik_api' ? '> 1 km' : '> 500 m') : fmtDist(f.distance_m);
+      const src = { titik_api: 'NASA FIRMS', banjir: 'BNPB InaRISK' }[f.layer] || 'Kemenhut';
       return `<tr${c === 'yellow' || c === 'red' ? ` style="background:${c === 'red' ? '#FEF2F2' : '#FEFCE8'}"` : ''}>
         <td><b>${esc(PERIOD_NAMES[f.layer] || f.name)}</b>${classes ? `<small>${esc(classes)}</small>` : ''}</td>
         <td><span class="chip chip-${c}">${esc(t)}</span></td>
@@ -367,8 +381,12 @@
     else if (k?.result === 'near') items.push('Batas kawasan hutan dekat. Pastikan patok batas di lapangan dan minta peta bidang dari BPN.');
     if (by.pippib?.result === 'overlap') items.push('Petak masuk peta moratorium (hutan primer/gambut). Izin baru di area ini umumnya tidak diterbitkan.');
     if (by.deforestasi?.result === 'overlap') items.push('Ada pembukaan hutan setelah 2020. Ini penting kalau hasil panennya akan dijual ke pembeli yang mensyaratkan EUDR.');
+    const ks = by.konsesi;
+    if (ks?.detail?.revoked_pct > 0) items.push('Petak berada di areal konsesi yang izinnya dicabut dan kini dikuasai negara. Kumpulkan bukti hak Anda (SHM/SKT/surat desa, bukti garapan sebelum izin terbit), pantau pengumuman Satgas PKH dan Kemenhut soal penataan areal ini, dan konsultasikan ke BPN atau LBH sebelum menjual atau membeli.');
+    else if (ks?.result === 'overlap') items.push('Petak berada di areal izin perusahaan (PBPH). Tanyakan status lahan ke pemegang izin dan dinas kehutanan provinsi.');
+    if (by.banjir?.detail?.classes_pct?.tinggi >= 50) items.push('Lokasi rawan banjir menurut BNPB. Tanyakan riwayat banjir ke warga sekitar dan pertimbangkan peninggian lantai atau saluran air.');
     if (by.titik_api?.detail?.inside > 0) items.push('Tanyakan ke penjual atau warga sekitar soal kebakaran di petak ini, dan periksa kondisi tanaman saat kunjungan.');
-    if (check.findings.some((f) => f.status !== 'ok')) items.push('Sebagian data belum bisa diperiksa. Jalankan cek ulang beberapa saat lagi.');
+    if (check.findings.some((f) => f.status !== 'ok' && f.layer !== 'banjir')) items.push('Sebagian data belum bisa diperiksa. Jalankan cek ulang beberapa saat lagi.');
     items.push('Cocokkan batas petak dengan sertifikat dan bidang tanah di BPN (Bhumi ATR/BPN).');
     items.push('Kunjungi lokasi dan pastikan batas yang digambar sesuai dengan lokasi yang ditawarkan.');
     return items.map((t) => `<li>${esc(t)}</li>`).join('');

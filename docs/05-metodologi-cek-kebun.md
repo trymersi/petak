@@ -71,3 +71,16 @@ dikalibrasi dengan minimal 30 petak nyata sebelum rilis.
 | --- | --- |
 | 123 ha di Taman Nasional Tesso Nilo | 🔴 100% Kawasan Konservasi, 100% PIPPIB hutan primer |
 | 59 ha di Pekanbaru | 100% APL, tanpa PIPPIB/deforestasi (🟢 setelah data titik api diimpor) |
+
+## Areal konsesi (PBPH) dan izin yang dicabut (aturan 2026.2)
+
+- Sumber: `Peta_Interaktif_2026/PBPH_AR_50K` (Kemenhut, 1:50.000). Layanan aslinya hanya menggambar garis batas, jadi Petak meminta gambar ekspor berisi warna lewat `dynamicLayers`: sekali untuk semua izin, sekali lagi khusus izin yang dicabut (`NAMOBJ LIKE '%…%'`).
+- Nama perusahaan dan nomor SK diambil lewat operasi `identify` (atribut saja, tanpa geometri).
+- Daftar izin yang dicabut ada di `config/petak.php` → `konsesi_dicabut`. Saat ini isinya PT Riau Andalan Pulp & Paper, SK Menhut No. 971/2026 tanggal 19 November 2026 (sekitar 338.536 ha).
+- Label: lebih dari 5% petak di areal yang izinnya dicabut → merah; lebih dari 0% → kuning; di areal izin lain (izinnya masih berlaku) → kuning.
+
+## Bahaya banjir (InaRISK BNPB)
+
+- Sumber: `gis.bnpb.go.id/server/rest/services/inarisk/INDEKS_BAHAYA_BANJIR/ImageServer`, raster 100 m, nilai 0–1. Kelas: di bawah 0,333 rendah, di bawah 0,667 sedang, sisanya tinggi.
+- Nilai semua sel di dalam petak diambil lewat `getSamples`. Untuk petak yang lebih kecil dari satu sel, dipakai nilai di titik tengahnya (`identify`).
+- Ini lapisan informasi: label kuning hanya jika 50% atau lebih petak berada di kelas tinggi. Lapisan ini tidak pernah membuat label merah, dan kegagalan mengambil datanya tidak mengubah label.

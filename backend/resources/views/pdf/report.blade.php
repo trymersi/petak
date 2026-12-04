@@ -1,6 +1,6 @@
 @php
   $L = ['green' => ['Risiko rendah', '#15803D', '#DCFCE7'], 'yellow' => ['Perlu dicek', '#854D0E', '#FEF9C3'], 'red' => ['Risiko tinggi', '#B91C1C', '#FEE2E2']][$check->label] ?? ['Belum ada label', '#4B5563', '#F3F4F6'];
-  $classNames = ['konservasi' => 'Konservasi', 'lindung' => 'Hutan lindung', 'produksi_tetap' => 'Hutan produksi tetap', 'produksi_terbatas' => 'Hutan produksi terbatas', 'produksi_konversi' => 'Hutan produksi konversi', 'apl' => 'APL', 'tubuh_air' => 'Tubuh air', 'tidak_terdefinisi' => 'Tidak terdefinisi', 'gambut' => 'Gambut', 'hutan_primer' => 'Hutan primer'];
+  $classNames = ['konservasi' => 'Konservasi', 'lindung' => 'Hutan lindung', 'produksi_tetap' => 'Hutan produksi tetap', 'produksi_terbatas' => 'Hutan produksi terbatas', 'produksi_konversi' => 'Hutan produksi konversi', 'apl' => 'APL', 'tubuh_air' => 'Tubuh air', 'tidak_terdefinisi' => 'Tidak terdefinisi', 'gambut' => 'Gambut', 'hutan_primer' => 'Hutan primer', 'rendah' => 'Rendah', 'sedang' => 'Sedang', 'tinggi' => 'Tinggi'];
   $fmt = fn ($n, $d = 0) => number_format((float) $n, $d, ',', '.');
   $dist = fn ($m) => $m === null ? null : ($m >= 1000 ? $fmt($m / 1000, 1).' km' : $fmt($m).' m');
   $tz = 'Asia/Jakarta';
@@ -26,8 +26,8 @@
   .chip { padding: 2px 7px; border-radius: 8px; font-size: 9.5px; font-weight: bold; }
   .c-green { background: #DCFCE7; color: #15803D; } .c-yellow { background: #FEF9C3; color: #854D0E; }
   .c-red { background: #FEE2E2; color: #B91C1C; } .c-gray { background: #F3F4F6; color: #4B5563; }
-  h2 { font-size: 12.5px; margin: 12px 0 4px; }
-  .box { background: #F3F4F6; border-radius: 6px; padding: 8px 12px; margin-top: 10px; font-size: 9px; }
+  h2 { font-size: 12.5px; margin: 9px 0 3px; }
+  .box { background: #F3F4F6; border-radius: 6px; padding: 8px 12px; margin-top: 6px; font-size: 9px; }
   .foot { position: fixed; bottom: -32px; left: 0; right: 0; font-size: 8.5px; color: #9CA3AF; }
   .legend span { margin-right: 12px; }
 </style>
@@ -56,28 +56,30 @@
     @php
       $d = $f->detail ?? [];
       if ($f->status !== 'ok') { [$c, $t] = ['gray', 'Tidak tersedia']; }
+      elseif ($f->layer === 'konsesi' && $f->result === 'overlap') { $rp = $d['revoked_pct'] ?? 0; [$c, $t] = $rp > 0 ? [$rp > 5 ? 'red' : 'yellow', 'Izin dicabut '.$fmt($rp, 1).'%'] : ['yellow', 'Areal izin '.$fmt($f->overlap_pct, 1).'%']; }
+      elseif ($f->layer === 'banjir') { $b = $d['classes_pct'] ?? []; [$c, $t] = empty($d['cells']) ? ['green', 'Di luar zona bahaya'] : (($b['tinggi'] ?? 0) >= 50 ? ['yellow', 'Tinggi '.$fmt($b['tinggi']).'%'] : (($b['tinggi'] ?? 0) > 0 ? ['gray', 'Sebagian tinggi'] : (($b['sedang'] ?? 0) > 0 ? ['gray', 'Sedang'] : ['green', 'Rendah']))); }
       elseif ($f->layer === 'titik_api') { [$c, $t] = ($d['inside'] ?? 0) > 0 ? ['yellow', $d['inside'].' titik di dalam petak'] : (($d['within_radius'] ?? 0) > 0 ? ['gray', $d['within_radius'].' titik dalam 1 km'] : ['green', 'Tidak ada']); }
       elseif ($f->result === 'overlap') { $red = ($f->layer === 'kawasan_hutan' && $f->overlap_pct > 5) || ($f->layer === 'pippib' && $f->overlap_pct >= 1) || ($f->layer === 'deforestasi' && $f->overlap_pct > 5); [$c, $t] = [$red ? 'red' : 'yellow', 'Beririsan '.$fmt($f->overlap_pct, 1).'%']; }
       elseif ($f->result === 'near' && $f->layer === 'kawasan_hutan') { [$c, $t] = ['yellow', 'Dekat batas']; }
       else { [$c, $t] = ['green', $f->layer === 'deforestasi' ? 'Tidak terdeteksi' : 'Tidak beririsan']; }
       $ver = $check->data_versions[$f->layer] ?? null;
       $ver = is_array($ver) ? implode(', ', array_keys($ver)) : $ver;
-      $classes = collect($d['classes_pct'] ?? [])->filter(fn ($p) => $p > 0)->map(fn ($p, $k) => ($classNames[$k] ?? $k).' '.$fmt($p, 1).'%')->implode(' · ');
+      $classes = collect($d['holders'] ?? [])->map(fn ($h) => $h['name'].($h['revoked'] ? ': izin dicabut' : ''))->implode(' · ') ?: collect($d['classes_pct'] ?? [])->filter(fn ($p) => $p > 0)->map(fn ($p, $k) => ($classNames[$k] ?? $k).' '.$fmt($p, 1).'%')->implode(' · ');
     @endphp
     <tr>
       <td><b>{{ ucfirst($names[$f->layer] ?? $f->layer) }}</b>@if ($classes)<br><span class="muted">{{ $classes }}</span>@endif</td>
       <td><span class="chip c-{{ $c }}">{{ $t }}</span></td>
-      <td>{{ $f->layer === 'titik_api' || $f->status !== 'ok' ? '—' : $fmt(($f->overlap_m2 ?? 0) / 10000, 2).' ha' }}</td>
-      <td>{{ $f->status !== 'ok' ? '—' : ($dist($f->distance_m) ?? ($f->layer === 'titik_api' ? '> 1 km' : '> 500 m')) }}</td>
-      <td>{{ $f->layer === 'titik_api' ? 'NASA FIRMS (VIIRS S-NPP)' : 'Kemenhut, Geoportal Planologi' }}<br><span class="muted">{{ $ver }}</span></td>
+      <td>{{ in_array($f->layer, ['titik_api', 'banjir']) || $f->status !== 'ok' ? '—' : $fmt(($f->overlap_m2 ?? 0) / 10000, 2).' ha' }}</td>
+      <td>{{ $f->status !== 'ok' || $f->layer === 'banjir' ? '—' : ($dist($f->distance_m) ?? ($f->layer === 'titik_api' ? '> 1 km' : '> 500 m')) }}</td>
+      <td>{{ ['titik_api' => 'NASA FIRMS (VIIRS S-NPP)', 'banjir' => 'BNPB InaRISK'][$f->layer] ?? 'Kemenhut, Geoportal Planologi' }}<br><span class="muted">{{ $ver }}</span></td>
     </tr>
   @endforeach
 </table>
 
 <h2>Cara membaca laporan ini</h2>
 <table width="100%"><tr>
-  <td width="33%" valign="top"><span class="chip c-red">Risiko tinggi</span><br>Lebih dari 5% petak di kawasan hutan, ≥ 1% di peta moratorium PIPPIB, atau lebih dari 5% terdeforestasi setelah 2020.</td>
-  <td width="33%" valign="top"><span class="chip c-yellow">Perlu dicek</span><br>Irisan kecil, batas kawasan kurang dari 500 m, ada titik api di dalam petak, atau ada data yang gagal diperiksa.</td>
+  <td width="33%" valign="top"><span class="chip c-red">Risiko tinggi</span><br>Lebih dari 5% petak di kawasan hutan, ≥ 1% di peta moratorium PIPPIB, > 5% terdeforestasi setelah 2020, atau > 5% di konsesi yang izinnya dicabut.</td>
+  <td width="33%" valign="top"><span class="chip c-yellow">Perlu dicek</span><br>Irisan kecil, batas kawasan kurang dari 500 m, di areal izin PBPH, ≥ 50% di zona bahaya banjir tinggi, ada titik api di dalam petak, atau ada data yang gagal diperiksa.</td>
   <td width="33%" valign="top"><span class="chip c-green">Risiko rendah</span><br>Tidak ada satu pun syarat di atas pada data yang diperiksa.</td>
 </tr></table>
 

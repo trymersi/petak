@@ -3,13 +3,18 @@
 namespace App\Services\CekKebun;
 
 use App\Models\RiskCheck;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Throwable;
 
 /** Jalankan semua lapisan untuk satu pemeriksaan. Satu lapisan gagal = "unavailable", tidak membatalkan yang lain. */
 class CekKebun
 {
+    /** Lapisan informasi: gagal diambil tidak menghalangi label hijau (lihat RiskRules). */
+    public const INFO_LAYERS = ['banjir'];
+
     public function __construct(private KemenhutClient $kemenhut) {}
 
     /** @return array<int, array> temuan per lapisan */
@@ -19,12 +24,14 @@ class CekKebun
         $layers = config('petak.kemenhut.layers');
         $findings = [];
 
-        foreach (['kawasan_hutan', 'pippib', 'deforestasi', 'titik_api'] as $layer) {
+        foreach (['kawasan_hutan', 'pippib', 'deforestasi', 'konsesi', 'titik_api', 'banjir'] as $layer) {
             try {
                 $findings[] = ['layer' => $layer, 'status' => 'ok', 'fetched_at' => now()] + match ($layer) {
                     'kawasan_hutan' => $this->palette($g, $layers['kawasan_hutan'], $layers['kawasan_hutan']['forest_classes']),
                     'pippib' => $this->palette($g, $layers['pippib'], null),
                     'deforestasi' => $this->deforestasi($g, $layers['deforestasi']['services']),
+                    'konsesi' => $this->konsesi($g, $layers['konsesi']['services'][0]),
+                    'banjir' => $this->banjir($check),
                     'titik_api' => $this->hotspots($check),
                 };
             } catch (Throwable $e) {
@@ -104,6 +111,101 @@ class CekKebun
             'detail' => ['periods_pct' => $periods],
             'source' => $this->kemenhut->sourceUrl(reset($services)),
             'version' => $versions,
+        ];
+    }
+
+    /**
+     * Areal izin PBPH (HTI/HPH). Peta aslinya hanya garis batas, jadi diminta ulang berisi warna (dynamicLayers):
+     * sekali untuk semua izin, sekali khusus izin yang dicabut. Nama perusahaan dan SK dari `identify`.
+     */
+    private function konsesi(array $g, string $service): array
+    {
+        $fill = fn (?string $where) => ['dynamicLayers' => json_encode([[
+            'id' => 0,
+            'source' => ['type' => 'mapLayer', 'mapLayerId' => 0],
+            'definitionExpression' => $where,
+            'drawingInfo' => ['renderer' => ['type' => 'simple', 'symbol' => [
+                'type' => 'esriSFS', 'style' => 'esriSFSSolid', 'color' => [255, 0, 0, 255],
+                'outline' => ['type' => 'esriSLS', 'color' => [255, 0, 0, 255], 'width' => 0.4],
+            ]]],
+        ]])];
+        $opaque = fn ($r, $gr, $b, $a) => $a >= 128 ? 'in' : null;
+
+        $all = RasterSampler::sample($g['polygon'], $this->kemenhut->image($service, $g['bbox'], $g['w'], $g['h'], $fill(null)), $g['bbox'], $opaque);
+        $pct = round(($all['classes']['in'] ?? 0) / max(1, $all['inside_px']) * 100, 2);
+
+        $revoked = config('petak.konsesi_dicabut');
+        $revokedPct = 0.0;
+        if ($pct > 0 && $revoked) {
+            $where = implode(' OR ', array_map(fn ($r) => "NAMOBJ LIKE '%".str_replace("'", "''", $r['match'])."%'", $revoked));
+            $s = RasterSampler::sample($g['polygon'], $this->kemenhut->image($service, $g['bbox'], $g['w'], $g['h'], $fill($where)), $g['bbox'], $opaque, []);
+            $revokedPct = round(($s['classes']['in'] ?? 0) / max(1, $s['inside_px']) * 100, 2);
+        }
+
+        $holders = [];
+        if ($pct > 0) {
+            foreach ($this->kemenhut->identify($service, $g['polygon'], $g['bbox'], $g['w'], $g['h']) as $a) {
+                $name = $a['Nama PBPH'] ?? $a['NAMOBJ'] ?? null;
+                if (! $name) {
+                    continue;
+                }
+                $hit = collect($revoked)->first(fn ($r) => str_contains(mb_strtoupper($name), mb_strtoupper($r['match'])));
+                $holders[$name] = [
+                    'name' => $name,
+                    'sk' => $a['Nomor SK'] ?? $a['NO_SK'] ?? null,
+                    'type' => $a['Jenis PBPH'] ?? $a['JENIS'] ?? null,
+                    'revoked' => $hit['note'] ?? null,
+                ];
+            }
+        }
+
+        return $this->result($g, $pct, $all['nearest_m']) + [
+            'detail' => ['revoked_pct' => $revokedPct, 'holders' => array_values($holders)],
+            'source' => $this->kemenhut->sourceUrl($service),
+            'version' => $this->kemenhut->version($service),
+        ];
+    }
+
+    /** Indeks bahaya banjir InaRISK: nilai semua sel 100 m di dalam petak; petak kecil → nilai di titik tengahnya. */
+    private function banjir(RiskCheck $check): array
+    {
+        $cfg = config('petak.banjir');
+        $geo = json_decode(DB::scalar('SELECT ST_AsGeoJSON(geom_snapshot, 6) FROM risk_checks WHERE id = ?', [$check->id]), true);
+        $rings = array_merge(...$geo['coordinates']);
+        $polygon = json_encode(['rings' => $rings, 'spatialReference' => ['wkid' => 4326]]);
+
+        $values = Cache::remember('banjir:'.sha1($polygon), now()->addDays($cfg['cache_days']), function () use ($cfg, $polygon, $check) {
+            $res = Http::timeout(45)->retry(2, 2000, throw: false)->asForm()->post($cfg['url'].'/getSamples', [
+                'geometry' => $polygon, 'geometryType' => 'esriGeometryPolygon', 'returnFirstValueOnly' => 'true', 'f' => 'json',
+            ]);
+            if (! $res->successful() || $res->json('error')) {
+                throw new \RuntimeException("InaRISK getSamples gagal (HTTP {$res->status()}).");
+            }
+            $vals = collect($res->json('samples') ?? [])->pluck('value');
+            if ($vals->isEmpty()) {
+                $c = DB::selectOne('SELECT ST_X(c) AS x, ST_Y(c) AS y FROM (SELECT ST_PointOnSurface(geom_snapshot) AS c FROM risk_checks WHERE id = ?) t', [$check->id]);
+                $vals = collect([Http::timeout(30)->get($cfg['url'].'/identify', [
+                    'geometry' => json_encode(['x' => $c->x, 'y' => $c->y, 'spatialReference' => ['wkid' => 4326]]),
+                    'geometryType' => 'esriGeometryPoint', 'returnGeometry' => 'false', 'f' => 'json',
+                ])->json('value')]);
+            }
+
+            return $vals->filter(fn ($v) => is_numeric($v))->map(fn ($v) => (float) $v)->values()->all();
+        });
+
+        $n = count($values);
+        $cls = ['rendah' => 0, 'sedang' => 0, 'tinggi' => 0];
+        foreach ($values as $v) {
+            $cls[$v < 1 / 3 ? 'rendah' : ($v < 2 / 3 ? 'sedang' : 'tinggi')]++;
+        }
+        $share = array_map(fn ($c) => $n ? round($c / $n * 100, 1) : 0, $cls);
+
+        return [
+            'result' => $share['tinggi'] > 0 ? 'overlap' : ($share['sedang'] > 0 ? 'near' : 'clear'),
+            'overlap_pct' => $share['tinggi'],
+            'detail' => ['classes_pct' => $share, 'max' => $n ? round(max($values), 3) : null, 'cells' => $n],
+            'source' => $cfg['url'],
+            'version' => 'InaRISK BNPB, indeks bahaya banjir 100 m',
         ];
     }
 

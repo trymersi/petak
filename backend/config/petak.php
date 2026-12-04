@@ -28,13 +28,26 @@ return [
 
     // Aturan label. Ambang awal, wajib dikalibrasi dengan petak nyata (lihat docs/01).
     'rules' => [
-        'version' => '2026.1',
+        'version' => '2026.2',
         'kawasan_red_pct' => 5,
         'near_m' => 500,
         'pippib_red_pct' => 1,
         'deforestasi_red_pct' => 5,
         'hotspot_radius_m' => 1_000,
         'hotspot_years' => 5,
+        'konsesi_dicabut_red_pct' => 5,   // > ini → merah; > 0 → kuning
+        'banjir_tinggi_pct' => 50,        // ≥ ini % petak di zona bahaya tinggi → kuning (tidak pernah merah)
+    ],
+
+    // Konsesi (PBPH) yang izinnya dicabut negara. 'match' dicocokkan ke nama PBPH di peta Kemenhut.
+    'konsesi_dicabut' => [
+        ['match' => 'RIAU ANDALAN', 'note' => 'Izin PBPH dicabut lewat SK Menteri Kehutanan No. 971 Tahun 2026 (19 November 2026); areal kembali dikuasai negara.'],
+    ],
+
+    // Indeks bahaya banjir InaRISK BNPB (raster 100 m, nilai 0–1; kelas BNPB: < 0,333 rendah, < 0,667 sedang, sisanya tinggi).
+    'banjir' => [
+        'url' => env('INARISK_BANJIR_URL', 'https://gis.bnpb.go.id/server/rest/services/inarisk/INDEKS_BAHAYA_BANJIR/ImageServer'),
+        'cache_days' => 30,
     ],
 
     // Layanan peta Kemenhut (ArcGIS Server). Query vektor diblokir server, jadi Cek Kebun
@@ -69,6 +82,10 @@ return [
                 ],
             ],
             // Setiap piksel tak transparan = deforestasi pada periode itu.
+            'konsesi' => [
+                // Batas areal izin pemanfaatan hutan (HTI/HPH), 1:50.000. Diisi warna lewat dynamicLayers.
+                'services' => ['Peta_Interaktif_2026/PBPH_AR_50K'],
+            ],
             'deforestasi' => [
                 'services' => [
                     '2020-2021' => 'Deforestasi/DEFORESTASI_2020_2021_AR_250K',

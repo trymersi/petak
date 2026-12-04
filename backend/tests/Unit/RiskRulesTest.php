@@ -13,7 +13,9 @@ class RiskRulesTest extends TestCase
             'kawasan_hutan' => ['status' => 'ok', 'overlap_pct' => 0, 'distance_m' => null],
             'pippib' => ['status' => 'ok', 'overlap_pct' => 0, 'distance_m' => null],
             'deforestasi' => ['status' => 'ok', 'overlap_pct' => 0, 'distance_m' => null],
+            'konsesi' => ['status' => 'ok', 'overlap_pct' => 0, 'distance_m' => null, 'detail' => ['revoked_pct' => 0, 'holders' => []]],
             'titik_api' => ['status' => 'ok', 'detail' => ['inside' => 0]],
+            'banjir' => ['status' => 'ok', 'overlap_pct' => 0],
         ];
         foreach ($override as $layer => $f) {
             $base[$layer] = $f + $base[$layer];
@@ -64,5 +66,28 @@ class RiskRulesTest extends TestCase
         $v = RiskRules::evaluate($this->findings(['kawasan_hutan' => ['distance_m' => 100], 'pippib' => ['overlap_pct' => 40]]));
         $this->assertSame('red', $v['label']);
         $this->assertStringContainsString('PIPPIB', $v['headline']);
+    }
+
+    public function test_revoked_concession_is_red_and_leads(): void
+    {
+        $rapp = ['name' => 'PT RIAU ANDALAN PULP & PAPER', 'sk' => null, 'type' => 'PBPH HP', 'revoked' => 'dicabut'];
+        $v = RiskRules::evaluate($this->findings([
+            'kawasan_hutan' => ['overlap_pct' => 100],
+            'konsesi' => ['overlap_pct' => 100, 'detail' => ['revoked_pct' => 100, 'holders' => [$rapp]]],
+        ]));
+        $this->assertSame('red', $v['label']);
+        $this->assertStringContainsString('RIAU ANDALAN', $v['headline']);
+
+        $other = ['name' => 'PT LAIN', 'sk' => null, 'type' => 'PBPH HP', 'revoked' => null];
+        $v = RiskRules::evaluate($this->findings(['konsesi' => ['overlap_pct' => 3, 'detail' => ['revoked_pct' => 0, 'holders' => [$other]]]]));
+        $this->assertSame('yellow', $v['label']);
+        $this->assertStringContainsString('PT LAIN', $v['headline']);
+    }
+
+    public function test_flood_is_yellow_only_when_mostly_high_and_failure_is_ignored(): void
+    {
+        $this->assertSame('green', RiskRules::evaluate($this->findings(['banjir' => ['overlap_pct' => 49]]))['label']);
+        $this->assertSame('yellow', RiskRules::evaluate($this->findings(['banjir' => ['overlap_pct' => 100]]))['label']);
+        $this->assertSame('green', RiskRules::evaluate($this->findings(['banjir' => ['status' => 'unavailable']]))['label']);
     }
 }

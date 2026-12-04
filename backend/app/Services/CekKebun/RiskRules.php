@@ -50,11 +50,33 @@ class RiskRules
             }
         }
 
+        if ($ok('konsesi') && $pct('konsesi') > 0) {
+            $d = $by['konsesi']['detail'] ?? [];
+            $rp = (float) ($d['revoked_pct'] ?? 0);
+            $holders = collect($d['holders'] ?? []);
+            $revokedName = $holders->firstWhere('revoked')['name'] ?? 'konsesi yang izinnya dicabut';
+            $others = $holders->reject(fn ($h) => $h['revoked'])->pluck('name')->implode(', ');
+            if ($rp > $r['konsesi_dicabut_red_pct']) {
+                // paling spesifik untuk pemilik tanah: jadi kalimat utama
+                array_unshift($red, sprintf('%s%% petak berada di areal %s yang izinnya dicabut dan kini dikuasai negara.', self::num($rp), $revokedName));
+            } elseif ($rp > 0) {
+                $yellow[] = sprintf('%s%% petak beririsan dengan areal %s yang izinnya dicabut dan kini dikuasai negara.', self::num($rp), $revokedName);
+            }
+            if ($pct('konsesi') - $rp > 0.5) {
+                $yellow[] = sprintf('%s%% petak berada di areal izin pemanfaatan hutan (PBPH)%s.', self::num($pct('konsesi') - $rp), $others ? ' milik '.$others : '');
+            }
+        }
+
         if ($ok('titik_api') && ($by['titik_api']['detail']['inside'] ?? 0) > 0) {
             $yellow[] = sprintf('Ada %d titik api di dalam petak dalam %d tahun terakhir.', $by['titik_api']['detail']['inside'], $r['hotspot_years']);
         }
 
-        $missing = collect($findings)->where('status', '!=', 'ok')->pluck('layer')->all();
+        if ($ok('banjir') && $pct('banjir') >= $r['banjir_tinggi_pct']) {
+            $yellow[] = sprintf('%s%% petak berada di zona bahaya banjir tinggi (InaRISK BNPB).', self::num($pct('banjir')));
+        }
+
+        // Lapisan informasi (banjir) yang gagal tidak membuat label kuning: bukan risiko hukum.
+        $missing = collect($findings)->where('status', '!=', 'ok')->pluck('layer')->diff(CekKebun::INFO_LAYERS)->values()->all();
         if ($missing) {
             $yellow[] = 'Sebagian data belum bisa diperiksa: '.implode(', ', array_map(fn ($l) => self::LAYER_NAMES[$l] ?? $l, $missing)).'.';
         }
@@ -64,7 +86,7 @@ class RiskRules
 
         return [
             'label' => $label,
-            'headline' => $reasons[0] ?? 'Tidak ditemukan irisan dengan kawasan hutan, moratorium, deforestasi, maupun titik api.',
+            'headline' => $reasons[0] ?? 'Tidak ditemukan irisan dengan kawasan hutan, moratorium, deforestasi, areal konsesi, maupun titik api.',
             'reasons' => $reasons,
         ];
     }
@@ -73,7 +95,9 @@ class RiskRules
         'kawasan_hutan' => 'kawasan hutan',
         'pippib' => 'moratorium (PIPPIB)',
         'deforestasi' => 'deforestasi',
+        'konsesi' => 'areal konsesi (PBPH)',
         'titik_api' => 'titik api',
+        'banjir' => 'bahaya banjir',
     ];
 
     private static function num(float $v): string
